@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# One-command homelab stack supervisor (PID files, logs, health checks).
+# One-command homelab stack supervisor (PID files, port detection, logs, health checks).
 #
 # Usage:
-#   ./scripts/homelab.sh up llm         # qwen4 + router + workers-mcp + open-terminal + whisper + open-webui
-#   ./scripts/homelab.sh up media       # stops qwen4, starts comfyui + router + workers-mcp + open-terminal + whisper + open-webui
-#   ./scripts/homelab.sh up <service>   # start one service
-#   ./scripts/homelab.sh down [service] # stop one service (or all)
-#   ./scripts/homelab.sh status         # live port & PID health table
-#   ./scripts/homelab.sh logs <service> # tail last 40 lines of a service log
+#   ./scripts/homelab.sh bootstrap       # OS-aware idempotent install of all venvs
+#   ./scripts/homelab.sh up llm          # stops comfyui, starts qwen4 + router + workers-mcp + open-terminal + whisper + open-webui
+#   ./scripts/homelab.sh up media        # stops qwen4, starts comfyui + router + workers-mcp + open-terminal + whisper + open-webui
+#   ./scripts/homelab.sh up <service>    # start one service
+#   ./scripts/homelab.sh restart <svc>   # restart one service
+#   ./scripts/homelab.sh down [service]  # stop one service (or all)
+#   ./scripts/homelab.sh status          # live port & PID health table
+#   ./scripts/homelab.sh logs <service>  # tail last 40 lines of a service log
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -56,6 +58,29 @@ is_healthy() {
   curl -fsS --max-time 2 "$(svc_health_url "$1")" >/dev/null 2>&1
 }
 
+port_pid() {
+  local port=$1
+  if command -v lsof >/dev/null 2>&1; then
+    lsof -tiTCP:"$port" -sTCP:LISTEN 2>/dev/null | head -n 1 || true
+  elif command -v ss >/dev/null 2>&1; then
+    ss -tlnp "sport = :$port" 2>/dev/null | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -n 1 || true
+  fi
+}
+
+resolved_pid() {
+  local svc=$1
+  local pidfile="$PID_DIR/$svc.pid"
+  if [[ -f "$pidfile" ]]; then
+    local p
+    p="$(cat "$pidfile")"
+    if kill -0 "$p" 2>/dev/null; then
+      echo "$p"
+      return 0
+    fi
+  fi
+  port_pid "$(svc_port "$svc")"
+}
+
 start_one() {
   local svc=$1
   local pidfile="$PID_DIR/$svc.pid"
@@ -64,68 +89,85 @@ start_one() {
   cmd="$(svc_cmd "$svc")"
 
   if is_healthy "$svc"; then
-    printf '[ok]   %-14s already healthy on :%s\n' "$svc" "$(svc_port "$svc")"
+    printf '[ok]    %-14s already healthy on :%s (pid %s)\n' "$svc" "$(svc_port "$svc")" "$(resolved_pid "$svc" || echo -)"
     return 0
   fi
 
-  printf '[start] %-13s -> %s\n' "$svc" "$logfile"
+  printf '[start] %-14s -> %s\n' "$svc" "$logfile"
   nohup "$cmd" </dev/null >>"$logfile" 2>&1 &
   echo $! > "$pidfile"
 
   local waited=0
   local max_wait=30
-  [[ "$svc" == "qwen4" || "$svc" == "open-webui" ]] && max_wait=45
+  [[ "$svc" == "qwen4" || "$svc" == "open-webui" || "$svc" == "comfyui" ]] && max_wait=45
   while (( waited < max_wait )); do
     if is_healthy "$svc"; then
-      printf '[up]   %-14s ready on :%s (%ss)\n' "$svc" "$(svc_port "$svc")" "$waited"
+      printf '[up]    %-14s ready on :%s (%ss)\n' "$svc" "$(svc_port "$svc")" "$waited"
       return 0
     fi
     if ! kill -0 "$(cat "$pidfile")" 2>/dev/null; then
-      printf '[fail] %-14s exited early (see %s)\n' "$svc" "$logfile" >&2
+      printf '[fail]  %-14s exited early (see %s)\n' "$svc" "$logfile" >&2
       tail -n 10 "$logfile" >&2 || true
       return 1
     fi
     sleep 1
     (( waited += 1 ))
   done
-  printf '[warn] %-14s still starting after %ss (check: ./scripts/homelab.sh logs %s)\n' "$svc" "$max_wait" "$svc"
+  printf '[warn]  %-14s still starting after %ss (check: ./scripts/homelab.sh logs %s)\n' "$svc" "$max_wait" "$svc"
 }
 
 stop_one() {
   local svc=$1
   local pidfile="$PID_DIR/$svc.pid"
-  if [[ -f "$pidfile" ]]; then
-    local pid
-    pid="$(cat "$pidfile")"
-    if kill -0 "$pid" 2>/dev/null; then
-      kill "$pid" 2>/dev/null || true
+  local pid
+  pid="$(resolved_pid "$svc")"
+  if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+    kill "$pid" 2>/dev/null || true
+    for _ in 1 2 3 4 5; do
+      kill -0 "$pid" 2>/dev/null || break
       sleep 1
-      kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
-      printf '[stop] %-14s stopped (pid %s)\n' "$svc" "$pid"
-    fi
-    rm -f "$pidfile"
+    done
+    kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
+    printf '[stop]  %-14s stopped (pid %s)\n' "$svc" "$pid"
   fi
+  rm -f "$pidfile"
 }
 
 show_status() {
-  printf '%-15s %-6s %-10s %-8s %s\n' "SERVICE" "PORT" "HEALTH" "PID" "LOG"
-  printf '%-15s %-6s %-10s %-8s %s\n' "-------" "----" "------" "---" "---"
+  printf '%-15s %-6s %-8s %-8s %s\n' "SERVICE" "PORT" "HEALTH" "PID" "LOG"
+  printf '%-15s %-6s %-8s %-8s %s\n' "-------" "----" "------" "---" "---"
   for svc in "${ALL_SERVICES[@]}"; do
     local port health pid
     port="$(svc_port "$svc")"
     if is_healthy "$svc"; then health="UP"; else health="DOWN"; fi
-    pid="-"
-    if [[ -f "$PID_DIR/$svc.pid" ]] && kill -0 "$(cat "$PID_DIR/$svc.pid")" 2>/dev/null; then
-      pid="$(cat "$PID_DIR/$svc.pid")"
-    fi
-    printf '%-15s %-6s %-10s %-8s %s\n' "$svc" ":$port" "$health" "$pid" "$LOG_DIR/$svc.log"
+    pid="$(resolved_pid "$svc")"
+    [[ -n "$pid" ]] || pid="-"
+    printf '%-15s %-6s %-8s %-8s %s\n' "$svc" ":$port" "$health" "$pid" "$LOG_DIR/$svc.log"
   done
+}
+
+run_bootstrap() {
+  local os
+  os="$(uname -s)"
+  echo "Bootstrapping homelab stack on $os..."
+  "$REPO/scripts/open-webui/install_open_webui.sh"
+  "$REPO/scripts/open-webui/install_open_terminal.sh"
+  "$REPO/scripts/media/install_whisper.sh"
+  if [[ "$os" == "Linux" ]]; then
+    "$REPO/scripts/media/install_comfyui.sh"
+  else
+    echo "macOS detected: skipping CUDA ComfyUI install (configure MLX/Splash on Mac Studio)."
+  fi
+  echo "Bootstrap complete. Start services with: ./scripts/homelab.sh up llm"
 }
 
 cmd="${1:-status}"
 arg="${2:-}"
 
 case "$cmd" in
+  bootstrap)
+    run_bootstrap
+    ;;
   up)
     case "$arg" in
       llm|"")
@@ -140,6 +182,11 @@ case "$cmd" in
         start_one "$arg"
         ;;
     esac
+    ;;
+  restart)
+    [[ -n "$arg" ]] || { echo "Usage: $0 restart <service>" >&2; exit 1; }
+    stop_one "$arg"
+    start_one "$arg"
     ;;
   down)
     if [[ -n "$arg" ]]; then
@@ -156,7 +203,7 @@ case "$cmd" in
     tail -n 40 "$LOG_DIR/$arg.log"
     ;;
   *)
-    echo "Usage: $0 {up [llm|media|<service>]|down [<service>]|status|logs <service>}" >&2
+    echo "Usage: $0 {bootstrap|up [llm|media|<service>]|restart <service>|down [<service>]|status|logs <service>}" >&2
     exit 1
     ;;
 esac
