@@ -14,6 +14,21 @@ port = 9900
 timeout_seconds = 180
 
 # ---------------------------------------------------------------------------
+# Automatic prompt routing ("homelab/auto")
+# ---------------------------------------------------------------------------
+# mode = "rules" : deterministic Tier-1 rules only (<1 ms, zero extra model call)
+# mode = "llm"   : Tier-1 rules first, then fall back to a fast classifier model
+#                  (e.g. katanemo/Arch-Router-1.5B or Qwen3.5-9B on RTX 4080)
+[auto]
+enabled = true
+role_id = "homelab/auto"
+description = "Automatic task router (selects general, creative, review, or fast per prompt)"
+mode = "rules"
+default_role = "homelab/fast"
+tool_call_role = "homelab/general"
+classifier_role = "homelab/fast"   # used only when mode = "llm"
+
+# ---------------------------------------------------------------------------
 # Physical inference backends (engine-agnostic OpenAI-compatible /v1)
 # ---------------------------------------------------------------------------
 

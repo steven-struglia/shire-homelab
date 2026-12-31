@@ -13,9 +13,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.client
 import json
 import os
+import re
 import sys
 import time
 import tomllib
@@ -27,6 +29,23 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = REPO / "configs" / "router" / "routes.toml"
+
+# Thread-sticky cache: first-user-message hash -> (chosen_role, timestamp)
+_THREAD_CACHE: dict[str, tuple[str, float]] = {}
+_THREAD_TTL_S = 3600.0
+
+_REVIEW_RE = re.compile(
+    r"(```|diff --git|\b(code review|review this|critique|audit|bug|refactor|traceback|stack trace|backtest|leakage|sharpe)\b)",
+    re.I,
+)
+_CREATIVE_RE = re.compile(
+    r"\b(instagram|reel|reels|carousel|caption|hook|hooks|content calendar|script|copywriting|marketing|campaign|brainstorm|post ideas|headline|tagline)\b",
+    re.I,
+)
+_GENERAL_RE = re.compile(
+    r"\b(notion|client|check-?in|coaching plan|summarize|summary|analyze|analysis|spreadsheet|csv|schedule|report|plan)\b",
+    re.I,
+)
 
 
 def load_config(path: Path) -> dict:
@@ -50,6 +69,106 @@ def check_backend_health(backend: dict, timeout: float = 2.0) -> dict:
             return {"ok": 200 <= resp.status < 300, "status": resp.status, "latency_ms": round((time.perf_counter() - t0) * 1000, 1)}
     except Exception as e:
         return {"ok": False, "error": str(e), "latency_ms": round((time.perf_counter() - t0) * 1000, 1)}
+
+
+def _extract_text(msg: dict) -> str:
+    content = msg.get("content", "")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return " ".join(p.get("text", "") for p in content if isinstance(p, dict))
+    return ""
+
+
+def _thread_key(messages: list[dict]) -> str | None:
+    for m in messages:
+        if m.get("role") == "user":
+            txt = _extract_text(m).strip()
+            if txt:
+                return hashlib.sha256(txt[:512].encode("utf-8")).hexdigest()[:16]
+    return None
+
+
+def classify_auto_role(cfg: dict, payload: dict) -> tuple[str, str]:
+    """Tier-1 deterministic rules + thread stickiness + optional Tier-2 LLM hook.
+    Returns (chosen_role, reason)."""
+    auto = cfg.get("auto", {})
+    default_role = auto.get("default_role", "homelab/fast")
+    tool_role = auto.get("tool_call_role", "homelab/general")
+    messages = payload.get("messages") or []
+
+    # 1. Tools attached (e.g. Notion MCP) -> strongest tool-calling model
+    if payload.get("tools"):
+        return tool_role, "tools_present"
+
+    # 2. Thread stickiness on follow-up turns (preserves KV-cache prefix reuse)
+    user_msgs = [m for m in messages if m.get("role") == "user"]
+    tkey = _thread_key(messages)
+    now = time.time()
+    if len(user_msgs) > 1 and tkey and tkey in _THREAD_CACHE:
+        cached_role, ts = _THREAD_CACHE[tkey]
+        if now - ts < _THREAD_TTL_S:
+            return cached_role, "thread_sticky"
+
+    latest = _extract_text(user_msgs[-1]) if user_msgs else ""
+    total_chars = sum(len(_extract_text(m)) for m in messages)
+
+    # 3. Tier-1 deterministic domain rules (<1 ms)
+    if _REVIEW_RE.search(latest):
+        role, reason = "homelab/review", "rule:review"
+    elif _CREATIVE_RE.search(latest):
+        role, reason = "homelab/creative", "rule:creative"
+    elif _GENERAL_RE.search(latest) or total_chars > 12000:
+        role, reason = "homelab/general", "rule:general"
+    elif auto.get("mode") == "llm":
+        role, reason = _classify_via_llm(cfg, latest, default_role)
+    else:
+        role, reason = default_role, "rule:default"
+
+    if tkey:
+        _THREAD_CACHE[tkey] = (role, now)
+    return role, reason
+
+
+def _classify_via_llm(cfg: dict, prompt: str, fallback_role: str) -> tuple[str, str]:
+    """Tier-2 fast LLM classifier hook (works with Arch-Router-1.5B or any fast /v1 model)."""
+    auto = cfg.get("auto", {})
+    clf_role = auto.get("classifier_role", "homelab/fast")
+    targets = resolve_targets(cfg, clf_role)
+    if not targets:
+        return fallback_role, "llm:no_target"
+    bname, bcfg, upstream_model = targets[0]
+    valid_roles = [r for r in cfg.get("roles", {}).keys() if r != auto.get("role_id")]
+    clf_body = json.dumps(
+        {
+            "model": upstream_model,
+            "temperature": 0.0,
+            "max_tokens": 24,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": f"Classify the user prompt into exactly one role from {valid_roles}. Reply with ONLY the role string.",
+                },
+                {"role": "user", "content": prompt[:1000]},
+            ],
+        }
+    ).encode("utf-8")
+    conn = None
+    try:
+        conn, resp = open_upstream(bcfg["base_url"], "/chat/completions", "POST", clf_body, backend_api_key(bcfg), 10.0)
+        data = json.loads(resp.read().decode("utf-8"))
+        conn.close()
+        text = (data["choices"][0]["message"].get("content") or "").strip()
+        for r in valid_roles:
+            if r in text:
+                return r, f"llm:{bname}"
+    except Exception:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+    return fallback_role, "llm:fallback"
 
 
 def resolve_targets(cfg: dict, requested_model: str) -> list[tuple[str, dict, str]]:
@@ -116,6 +235,18 @@ def make_handler(cfg: dict):
             if self.path in ("/v1/models", "/models"):
                 now = int(time.time())
                 models = []
+                auto = cfg.get("auto", {})
+                if auto.get("enabled"):
+                    models.append(
+                        {
+                            "id": auto.get("role_id", "homelab/auto"),
+                            "object": "model",
+                            "created": now,
+                            "owned_by": "homelab-router",
+                            "description": auto.get("description", "Automatic task router"),
+                            "mode": auto.get("mode", "rules"),
+                        }
+                    )
                 for role_id, rcfg in cfg.get("roles", {}).items():
                     models.append(
                         {
@@ -146,7 +277,13 @@ def make_handler(cfg: dict):
                 return
 
             requested_model = payload.get("model", "")
-            targets = resolve_targets(cfg, requested_model)
+            routed_role = requested_model
+            route_reason = "explicit"
+            auto = cfg.get("auto", {})
+            if auto.get("enabled") and requested_model == auto.get("role_id", "homelab/auto"):
+                routed_role, route_reason = classify_auto_role(cfg, payload)
+
+            targets = resolve_targets(cfg, routed_role)
             if not targets:
                 self.send_json(
                     404,
@@ -179,6 +316,8 @@ def make_handler(cfg: dict):
                     self.send_header("Content-Type", ctype)
                     self.send_header("X-Homelab-Backend", bname)
                     self.send_header("X-Homelab-Upstream-Model", upstream_model)
+                    self.send_header("X-Homelab-Routed-Role", routed_role)
+                    self.send_header("X-Homelab-Route-Reason", route_reason)
 
                     if is_stream:
                         self.send_header("Cache-Control", "no-cache")
