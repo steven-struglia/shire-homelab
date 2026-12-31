@@ -62,7 +62,7 @@ def print_report(analysis: Dict):
     print("="*60)
 
 def main():
-    results_dir = "/home/lab/projects/homelab/benchmarks/results"
+    results_dir = "/home/lab/projects/shire/benchmarks/results"
     
     # Load all JSONL files
     jsonl_files = [f for f in os.listdir(results_dir) if f.endswith('.jsonl')]

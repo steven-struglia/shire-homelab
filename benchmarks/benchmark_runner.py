@@ -239,7 +239,7 @@ class BenchmarkRunner:
         if filename is None:
             filename = f"benchmark_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jsonl"
         
-        filepath = os.path.join("/home/lab/projects/homelab/benchmarks/results", filename)
+        filepath = os.path.join("/home/lab/projects/shire/benchmarks/results", filename)
         
         with open(filepath, "w") as f:
             for result in results:

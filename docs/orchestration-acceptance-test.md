@@ -8,7 +8,7 @@ frontier, and uses the right role per task. Every local call is auditable in
 ## Setup (before the test)
 
 1. Services up: router `:9900`, workers MCP `:9901`, Open Terminal `:8001`, Open WebUI `:8080`.
-   Confirm: `./scripts/homelab.sh status`
+   Confirm: `./scripts/shire.sh status`
 2. Mark the telemetry audit window (one short command):
    ```bash
    ./scripts/benchmark_orchestration.sh mark
@@ -28,7 +28,7 @@ frontier, and uses the right role per task. Every local call is auditable in
 > Use the homelab-workers MCP. Fix the bug in `benchmarks/fixtures/delegation_demo.py`
 > (the `slugify` function mishandles whitespace runs and punctuation). The deterministic
 > verify command is: `python3 benchmarks/fixtures/delegation_demo.py` — it must exit 0.
-> Work in an isolated git worktree (repo_path `/home/lab/projects/homelab`). When the
+> Work in an isolated git worktree (repo_path `/home/lab/projects/shire`). When the
 > verify passes, show me the final git diff.
 
 **Pass criteria:** transcript shows an `execute_local_in_worktree` tool call; telemetry

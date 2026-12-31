@@ -126,7 +126,7 @@ models.append({
 
 ## Benchmark Collection Script
 
-Created `/home/lab/projects/homelab/benchmarks/collection.py` for independent reproduction:
+Created `/home/lab/projects/shire/benchmarks/collection.py` for independent reproduction:
 
 ```bash
 python benchmarks/collection.py \

@@ -102,7 +102,7 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "repo_path": {"type": "string", "description": "Path to a git repo inside ~/projects (e.g. '/home/lab/projects/homelab')."},
+                "repo_path": {"type": "string", "description": "Path to a git repo inside ~/projects (e.g. '/home/lab/projects/shire')."},
                 "task": {"type": "string", "description": "Clear coding task spec for the local agent."},
                 "verify_command": {"type": "string", "description": "Deterministic test/lint command that must exit 0.", "default": ""},
                 "role": {"type": "string", "default": "homelab/general"},

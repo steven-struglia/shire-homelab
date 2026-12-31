@@ -41,7 +41,7 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "repo_path": {"type": "string", "description": "Path to a git repository inside ~/projects (e.g. '/home/lab/projects/homelab')."},
+                "repo_path": {"type": "string", "description": "Path to a git repository inside ~/projects (e.g. '/home/lab/projects/shire')."},
                 "task_name": {"type": "string", "description": "Short slug for the branch/worktree (alphanumeric, hyphens, underscores)."},
                 "base_ref": {"type": "string", "description": "Base git ref (default: HEAD).", "default": "HEAD"},
             },

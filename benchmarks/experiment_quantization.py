@@ -145,7 +145,7 @@ def main():
         "results": results
     }
     
-    with open("/home/lab/projects/homelab/benchmarks/results/quantization_q5.json", "w") as f:
+    with open("/home/lab/projects/shire/benchmarks/results/quantization_q5.json", "w") as f:
         json.dump(output, f, indent=2)
     
     print(f"\nResults saved to benchmarks/results/quantization_q5.json")

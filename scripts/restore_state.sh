@@ -13,7 +13,7 @@ ARCHIVE="${1:-}"
 }
 
 if curl -fsS --max-time 2 http://127.0.0.1:8080/health >/dev/null 2>&1; then
-  echo "Open WebUI is currently running on :8080. Stop it first (./scripts/homelab.sh down open-webui) before restoring." >&2
+  echo "Open WebUI is currently running on :8080. Stop it first (./scripts/shire.sh down open-webui) before restoring." >&2
   exit 1
 fi
 
@@ -44,4 +44,4 @@ if [[ -d "$STAGE/config-homelab" ]]; then
   echo "Restored $CFG_DIR/"
 fi
 
-echo "Restore complete. Start the stack with: ./scripts/homelab.sh up llm"
+echo "Restore complete. Start the stack with: ./scripts/shire.sh up llm"

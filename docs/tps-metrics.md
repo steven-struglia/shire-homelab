@@ -12,10 +12,10 @@ This extension tracks token generation rate during each model response.
 
 ```bash
 # Global (works for all sessions)
-cp /home/lab/projects/homelab/tokens-per-second-extension.ts ~/.pi/agent/extensions/
+cp /home/lab/projects/shire/tokens-per-second-extension.ts ~/.pi/agent/extensions/
 
 # OR project-local (works only in current project)
-cp /home/lab/projects/homelab/tokens-per-second-extension.ts .pi/extensions/
+cp /home/lab/projects/shire/tokens-per-second-extension.ts .pi/extensions/
 ```
 
 2. **Reload Pi to load the extension:**
@@ -67,7 +67,7 @@ llama serve
 2. **Run the monitoring script:**
 
 ```bash
-cd /home/lab/projects/homelab/scripts
+cd /home/lab/projects/shire/scripts
 ./monitor-tokens-per-second.sh [interval]
 ```
 

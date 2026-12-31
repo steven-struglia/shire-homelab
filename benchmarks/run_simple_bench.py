@@ -111,7 +111,7 @@ def main():
         "results": results
     }
     
-    with open("/home/lab/projects/homelab/benchmarks/results/simple_benchmark.json", "w") as f:
+    with open("/home/lab/projects/shire/benchmarks/results/simple_benchmark.json", "w") as f:
         json.dump(output, f, indent=2)
     
     print(f"\nResults saved to benchmarks/results/simple_benchmark.json")

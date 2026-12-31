@@ -76,7 +76,7 @@ def run_experiment(scenario_file: str, runner: BenchmarkRunner) -> list:
 
 def main():
     """Run all experiments from scenarios directory."""
-    scenarios_dir = "/home/lab/projects/homelab/benchmarks/scenarios"
+    scenarios_dir = "/home/lab/projects/shire/benchmarks/scenarios"
     
     # Load experiment configurations
     experiment_files = [
@@ -98,7 +98,7 @@ def main():
     
     # Save all results
     if all_results:
-        output_file = f"/home/lab/projects/homelab/benchmarks/results/all_experiments_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jsonl"
+        output_file = f"/home/lab/projects/shire/benchmarks/results/all_experiments_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jsonl"
         runner.save_results(all_results, os.path.basename(output_file))
         print(f"\n{'='*60}")
         print(f"All experiments complete! Results saved to:")

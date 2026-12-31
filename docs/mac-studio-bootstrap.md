@@ -42,20 +42,20 @@ Manny's MacBook (macOS)                    Mac Studio (128 GB unified memory)
 
 ### Clone, bootstrap, & migrate state
 ```bash
-git clone https://github.com/steven-struglia/homelab.git
-cd homelab
-./scripts/homelab.sh bootstrap   # installs Open WebUI, Open Terminal, Whisper, and Data/Browser MCP venvs
+git clone https://github.com/steven-struglia/shire.git
+cd shire
+./scripts/shire.sh bootstrap   # installs Open WebUI, Open Terminal, Whisper, and Data/Browser MCP venvs
 ```
 
 To carry over your existing users, chats, Memories, and Notion OAuth from the Windows PC:
 ```bash
 # On Windows/WSL2 PC:
-./scripts/homelab.sh backup
+./scripts/shire.sh backup
 # Copy ~/.local/state/homelab/backups/homelab-state-*.tar.gz to Mac Studio, then run:
 ./scripts/restore_state.sh /path/to/homelab-state-*.tar.gz
 ```
 
-*(Once you upgrade to Google AI Ultra 20–30 TB, configure an encrypted `rclone crypt` remote on Google Drive and run `RCLONE_REMOTE="gdrive-crypt:homelab-backups" ./scripts/homelab.sh backup`.)*
+*(Once you upgrade to Google AI Ultra 20–30 TB, configure an encrypted `rclone crypt` remote on Google Drive and run `RCLONE_REMOTE="gdrive-crypt:homelab-backups" ./scripts/shire.sh backup`.)*
 
 ### Point Open WebUI at your Mac Studio backend(s)
 Create `~/.config/homelab/open-webui.env` (outside Git) to override the default RTX 4080 backend URLs or add API keys:
@@ -73,9 +73,9 @@ OPENAI_API_KEYS="local-mac-studio"
 
 ### Enable 24/7 auto-start (`launchd`), sync, & verify
 ```bash
-./scripts/homelab.sh install-services   # installs ~/Library/LaunchAgents/com.homelab.*.plist (RunAtLoad + KeepAlive)
-./scripts/homelab.sh sync               # syncs router, MCP servers, Whisper STT, assistants, skills, and usage_display
-./scripts/homelab.sh verify --strict    # asserts all services + MCP servers + routing eval pass
+./scripts/shire.sh install-services   # installs ~/Library/LaunchAgents/com.homelab.*.plist (RunAtLoad + KeepAlive)
+./scripts/shire.sh sync               # syncs router, MCP servers, Whisper STT, assistants, skills, and usage_display
+./scripts/shire.sh verify --strict    # asserts all services + MCP servers + routing eval pass
 ```
 
 Re-run the tool-calling benchmark against your Mac Studio model to compare against the RTX 4080 baseline:

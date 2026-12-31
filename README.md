@@ -1,6 +1,6 @@
-# homelab
+# shire
 
-Infrastructure-as-code for a self-hosted, multi-node AI homelab: heterogeneous inference servers, role-based model routing, Open WebUI, MCP connectors (Notion), Antigravity ACP (`agy acp`), UI plugins, and serving benchmarks.
+Infrastructure-as-code for **Shire**, a self-hosted, multi-node AI homelab: heterogeneous inference servers, role-based model routing, Open WebUI, MCP connectors (Notion), Antigravity ACP (`agy acp`), UI plugins, and serving benchmarks.
 
 *(Quant finance and ML research workloads live separately in `../quant-moe`.)*
 
@@ -30,7 +30,7 @@ Mac Studio LLM Hub (128 GB, planned)                                  *(hosts Qw
 ## Repository Layout
 
 ```text
-homelab/
+shire/
 ├── configs/
 │   ├── comfyui/            # Flux.1-schnell 4-step API workflow for Open WebUI
 │   ├── models/             # Model manifest (RTX 4080 + Mac Studio 128 GB two-node split)
@@ -39,7 +39,7 @@ homelab/
 │   └── router/             # Role-to-backend routing table & homelab/auto config (routes.toml)
 ├── gateway/                # OpenAI /v1 role router, Local Workers MCP, & Whisper STT server
 ├── scripts/
-│   ├── homelab.sh          # One-command stack supervisor (up llm|media, down, status, logs)
+│   ├── shire.sh            # One-command stack supervisor (up llm|media, down, status, logs)
 │   ├── gateway/            # Router & Local Workers MCP launchers
 │   ├── inference/          # Local LLM launchers (Qwen4 on CUDA today; MLX/Splash later)
 │   ├── media/              # ComfyUI (Flux.1-schnell) + Whisper STT install & launch scripts
@@ -56,10 +56,10 @@ homelab/
 ### One-Command Stack Launcher
 
 ```bash
-./scripts/homelab.sh up llm      # qwen4 + router + workers-mcp + open-terminal + whisper + open-webui
-./scripts/homelab.sh up media    # stops qwen4, starts comfyui + router + workers-mcp + open-terminal + whisper + open-webui
-./scripts/homelab.sh status      # live health & PID table for all services
-./scripts/homelab.sh down        # stop all managed services
+./scripts/shire.sh up llm        # qwen4 + router + workers-mcp + open-terminal + whisper + open-webui
+./scripts/shire.sh up media      # stops qwen4, starts comfyui + router + workers-mcp + open-terminal + whisper + open-webui
+./scripts/shire.sh status        # live health & PID table for all services
+./scripts/shire.sh down          # stop all managed services
 ```
 
 ### 1. Local Inference Node (RTX 4080 — Qwen4 Standard)

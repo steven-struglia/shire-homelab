@@ -7,7 +7,7 @@ import json
 from datetime import datetime
 
 def main():
-    with open("/home/lab/projects/homelab/benchmarks/results/simple_benchmark.json", 'r') as f:
+    with open("/home/lab/projects/shire/benchmarks/results/simple_benchmark.json", 'r') as f:
         data = json.load(f)
     
     print("="*70)

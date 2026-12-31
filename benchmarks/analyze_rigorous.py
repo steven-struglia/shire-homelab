@@ -366,7 +366,7 @@ def main():
     analysis['gpu_memory'] = gpu_memory
     
     # Save results
-    output_file = "/home/lab/projects/homelab/benchmarks/results/phase1_rigorous.json"
+    output_file = "/home/lab/projects/shire/benchmarks/results/phase1_rigorous.json"
     # Convert BenchmarkResult objects to dicts
     analysis['coding'] = [asdict(r) for r in analysis['coding']]
     analysis['finance'] = [asdict(r) for r in analysis['finance']]
@@ -380,7 +380,7 @@ def main():
     
     # Save individual run results
     for r in results:
-        filename = f"/home/lab/projects/homelab/benchmarks/results/run_{r.run_id}_{r.prompt_name}.json"
+        filename = f"/home/lab/projects/shire/benchmarks/results/run_{r.run_id}_{r.prompt_name}.json"
         with open(filename, 'w') as f:
             json.dump(asdict(r), f, indent=2)
     

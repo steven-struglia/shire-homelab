@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This is a personal AI research homelab for learning LLM systems engineering through hands-on experiments. Treat the owner as an experienced ML scientist who is learning the systems side. Focus explanations on systems concepts and tradeoffs rather than introductory ML.
+This is **Shire**, a personal AI research homelab for learning LLM systems engineering through hands-on experiments. Treat the owner as an experienced ML scientist who is learning the systems side. Focus explanations on systems concepts and tradeoffs rather than introductory ML.
 
 ## Hardware
 
