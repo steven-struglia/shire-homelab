@@ -12,16 +12,16 @@ All local inference nodes speak a **single engine-agnostic contract: OpenAI-comp
 Clients (Open WebUI, Open WebUI Tether on macOS, Pi CLI)
                 │
        Open WebUI (:8080)  — Web Search, Notion MCP, Assistants, 0-token Context/TPS Display
-        ┌───────┴───────────────────────────────────────────────┐
-        ▼                                                       ▼
-homelab-router (:9900/v1)                              Open Terminal (:8001)
-  homelab/{auto,general,creative,review,fast}            agy acp (antigravity/* only)
-        │                                                Google AI Pro / Ultra models
-        ├──────────────────────────────┐
-        ▼                              ▼
-RTX 4080 Node (WSL2, 16 GB)     Mac Studio Node (128 GB Unified, planned)
-  • Qwen4-35B-A3B (CUDA)          • MLX (mlx_lm.server / Splash) — preferred
-                                  • Qwen4 Q4 / Muse Glimmer Q8 / LegoReview Q6
+        ┌───────┴─────────────────────────────┬───────────────────────────────┐
+        ▼                                     ▼                               ▼
+homelab-router (:9900/v1)            Open Terminal (:8001)           RTX 4080 Media Node (WSL2, 16 GB)
+  homelab/{auto,general,             agy acp (antigravity/* only)     • ComfyUI (:8188, Flux.1-schnell)
+           creative,review,fast}     + homelab-workers-mcp (:9901)    • Whisper STT (:8002/v1)
+        │                                                             • Blender Cycles (OptiX/Flamenco)
+        ▼                                                             • PyTorch / LoRA experiments
+Mac Studio LLM Hub (128 GB, planned)                                  *(hosts Qwen4 until Mac Studio arrives)*
+  • MLX (mlx_lm.server / Splash)
+  • Qwen4 Q4 / Muse Glimmer Q8 / LegoReview Q6
 ```
 
 - **Current node:** Ubuntu 24.04 (WSL2), NVIDIA RTX 4080 (16 GB VRAM), AMD Ryzen 7 7700X, 32 GB DDR5 RAM.
