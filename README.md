@@ -32,14 +32,16 @@ RTX 4080 Node (WSL2, 16 GB)     Mac Studio Node (128 GB Unified, planned)
 ```text
 homelab/
 ├── configs/
-│   ├── models/             # Model manifest (RTX 4080 Qwen4 + Mac Studio 128 GB roster)
+│   ├── comfyui/            # Flux.1-schnell 4-step API workflow for Open WebUI
+│   ├── models/             # Model manifest (RTX 4080 + Mac Studio 128 GB two-node split)
 │   ├── open-webui/         # Declarative backends, web search, Notion MCP, assistants, UI filters
 │   │   └── functions/      # Open WebUI Filter plugins (usage_display.py — 0-token ctx/tok/s bar)
 │   └── router/             # Role-to-backend routing table & homelab/auto config (routes.toml)
-├── gateway/                # Zero-dependency OpenAI /v1 role router (router.py)
+├── gateway/                # OpenAI /v1 role router (router.py) & Whisper STT server (whisper_server.py)
 ├── scripts/
 │   ├── gateway/            # Router launcher (start_router.sh)
-│   ├── inference/          # Local inference launchers (Qwen4 on CUDA today; MLX/Splash later)
+│   ├── inference/          # Local LLM launchers (Qwen4 on CUDA today; MLX/Splash later)
+│   ├── media/              # ComfyUI (Flux.1-schnell) + Whisper STT install & launch scripts
 │   └── open-webui/         # Open WebUI, Open Terminal, assistant sync, and function sync scripts
 ├── extensions/             # Pi harness extensions (autostart, TPS metrics)
 ├── tools/                  # Request capture / proxy diagnostics
@@ -87,7 +89,21 @@ Runs in isolated `uv` virtualenvs outside Git (`~/.local/share/homelab-open-webu
 ./scripts/open-webui/sync_open_webui_functions.py   # configs/open-webui/functions/*.py
 ```
 
-### 4. Benchmarks
+### 4. Media & Diffusion Accelerator (RTX 4080 — ComfyUI + Whisper STT)
+
+- **ComfyUI + Flux.1-schnell FP8 (`:8188`, wired into Open WebUI Images → ComfyUI with `configs/comfyui/flux1_schnell_api.json`):**
+  ```bash
+  ./scripts/media/install_comfyui.sh
+  ./scripts/media/download_flux_schnell.sh   # ~17.2 GB into ~/models/comfyui/checkpoints/
+  ./scripts/media/start_comfyui.sh           # http://127.0.0.1:8188
+  ```
+- **Whisper STT (`:8002/v1`, OpenAI-compatible `/v1/audio/transcriptions`, defaults to CPU `int8` = 0 VRAM or `WHISPER_DEVICE=cuda`):**
+  ```bash
+  ./scripts/media/install_whisper.sh
+  ./scripts/media/start_whisper.sh           # http://127.0.0.1:8002/v1
+  ```
+
+### 5. Benchmarks
 
 - **Tool-calling reliability baseline (Notion + web search + write guardrail):**
   ```bash
