@@ -210,6 +210,7 @@ with urllib.request.urlopen(req, timeout=15) as r:
     "$REPO/scripts/open-webui/sync_open_webui_assistants.py"
     "$REPO/scripts/open-webui/sync_open_webui_prompts.py"
     "$REPO/scripts/open-webui/sync_open_webui_functions.py"
+    "$REPO/scripts/sync_antigravity.py"
     ;;
   up)
     case "$arg" in

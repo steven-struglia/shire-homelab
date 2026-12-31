@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "homelab-workers": {
+      "url": "http://127.0.0.1:9901/mcp"
+    }
+  }
+}
