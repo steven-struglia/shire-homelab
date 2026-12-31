@@ -25,8 +25,8 @@ fi
 API_KEY="$(<"$KEY_FILE")"
 
 if command -v agy >/dev/null 2>&1; then
-  export OPEN_TERMINAL_ANTIGRAVITY_COMMAND="${OPEN_TERMINAL_ANTIGRAVITY_COMMAND:-agy acp}"
-  echo "Detected Antigravity CLI: $(command -v agy) (command: $OPEN_TERMINAL_ANTIGRAVITY_COMMAND)"
+  export OPEN_TERMINAL_ANTIGRAVITY_COMMAND="${OPEN_TERMINAL_ANTIGRAVITY_COMMAND:-$(command -v agy)}"
+  echo "Detected Antigravity CLI: $OPEN_TERMINAL_ANTIGRAVITY_COMMAND"
 else
   echo "Note: 'agy' CLI not found in PATH; antigravity/* models will not appear until agy is installed." >&2
 fi
