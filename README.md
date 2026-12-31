@@ -1,74 +1,84 @@
 # homelab
 
-Personal AI systems engineering homelab for hands-on LLM inference experiments, self-hosted agent infrastructure, and quantitative finance backtesting.
+Infrastructure-as-code for a self-hosted, multi-node AI homelab: heterogeneous inference servers, model presets, Open WebUI, MCP connectors, agent extensions, and serving benchmarks.
 
-## Hardware
+*(Quant finance and ML research workloads live separately in `../quant-moe`.)*
 
-- **Current host:** Ubuntu 24.04 (WSL2), NVIDIA RTX 4080 (16 GB VRAM), AMD Ryzen 7 7700X, 32 GB DDR5 RAM.
-- **Planned host:** Mac Studio (128 GB unified memory) — all configs and launchers are structured as portable infrastructure-as-code (see [docs/mac-studio-bootstrap.md](docs/mac-studio-bootstrap.md)).
+## Heterogeneous Cluster Architecture
+
+Everything in this repo is designed around a **single engine-agnostic contract: OpenAI-compatible `/v1` endpoints** so different hardware nodes can run whichever inference engine fits them best:
+
+```text
+Clients (Pi CLI, Open WebUI, Open WebUI Tether on macOS)
+                │
+       Open WebUI / Gateway  (Web Search, Notion MCP, Assistants, Auth)
+                │   (OpenAI-compatible /v1 over localhost or Tailscale)
+        ┌───────┴───────────────────────────┐
+        ▼                                   ▼
+RTX 4080 Node (Ubuntu/WSL2, 16 GB)    Mac Studio Node (128 GB Unified, planned)
+  • CUDA llama.cpp (today)              • MLX (mlx_lm.server / Splash) — preferred
+                                        • or llama.cpp Metal / other /v1 engines
+```
+
+- **Current node:** Ubuntu 24.04 (WSL2), NVIDIA RTX 4080 (16 GB VRAM), AMD Ryzen 7 7700X, 32 GB DDR5 RAM.
+- **Planned node:** Mac Studio (128 GB unified memory) — see [docs/mac-studio-bootstrap.md](docs/mac-studio-bootstrap.md).
 
 ## Repository Layout
 
 ```text
 homelab/
 ├── configs/
-│   ├── llama/          # llama.cpp router presets (Qwen3.5-9B, 128k ctx)
-│   └── open-webui/     # Declarative Open WebUI config (backends, web search, Notion MCP, assistants)
-├── scripts/            # Short launchers for llama.cpp, Qwen4, Open WebUI, and assistant syncing
-├── benchmarks/         # Inference throughput, context/VRAM scaling, and tool-calling evals
-├── evaluations/        # Agent evaluation suites and fixtures (CS336, quant leakage)
-├── docs/               # Engineering notes, baseline reviews, and Mac Studio bootstrap runbook
-├── quant-moe/          # Quantitative finance backtesting harness (HMM regime filter, ablations)
-├── cuda/               # Small CUDA sanity checks
-└── tools/              # Request capture / proxy diagnostics for Pi
+│   ├── backends/
+│   │   └── llama/          # llama.cpp presets (RTX 4080); add mlx/ or splash/ for macOS
+│   ├── models/             # Model manifest (quantization, VRAM budgets)
+│   └── open-webui/         # Declarative backends, web search, Notion MCP, assistant presets
+├── scripts/
+│   ├── inference/          # Local inference launchers (llama.cpp today; MLX/Splash later)
+│   └── open-webui/         # Open WebUI install, launch, and assistant sync scripts
+├── extensions/             # Pi harness extensions (autostart, TPS metrics)
+├── tools/                  # Request capture / proxy diagnostics
+├── benchmarks/             # Throughput, context/VRAM scaling, and tool-calling evals
+├── docs/                   # Cluster bootstrap runbook, environment & baseline notes
+└── cuda/                   # GPU/CUDA sanity checks
 ```
 
 ## Quick Start
 
-### 1. Local LLM Inference (`llama.cpp`)
+### 1. Local Inference Node (RTX 4080)
 
+- **Qwen4-35B-A3B (`:9932`, 128k ctx, `q4_0` KV cache for shared desktop use):**
+  ```bash
+  ./scripts/inference/start_qwen4_webui.sh
+  ```
 - **Qwen3.5-9B (`llama serve` router on `:9931`):**
   ```bash
-  ./scripts/start_server.sh
-  ```
-- **Qwen4-35B-A3B (`llama-server` on `:9932`, 128k ctx with `q4_0` KV cache for shared desktop use):**
-  ```bash
-  ./scripts/start_qwen4_webui.sh
+  ./scripts/inference/start_server.sh
   ```
 - **Pi CLI on local Qwen4 (auto-starts server when needed):**
   ```bash
-  ./scripts/qwen4.sh
+  ./scripts/inference/qwen4.sh
   ```
 
-### 2. Self-Hosted Open WebUI Stack (Web Search + Notion MCP + Assistants)
+### 2. Self-Hosted Open WebUI (Web Search + Notion MCP + Assistants)
 
-Open WebUI runs in an isolated `uv` virtualenv outside Git (`~/.local/share/homelab-open-webui/`), wired to local OpenAI-compatible `/v1` endpoints with DuckDuckGo web search and Notion MCP (OAuth 2.1):
+Runs in an isolated `uv` virtualenv outside Git (`~/.local/share/homelab-open-webui/`), with DuckDuckGo web search and Notion MCP (OAuth 2.1):
 
 ```bash
-./scripts/install_open_webui.sh          # one-time install into ~/.local/share/homelab-open-webui/venv
-./scripts/start_open_webui.sh            # serves on http://127.0.0.1:8080 (CPU embeddings, 0 VRAM)
-./scripts/sync_open_webui_assistants.py  # syncs configs/open-webui/assistants.json into Open WebUI
+./scripts/open-webui/install_open_webui.sh          # one-time install into ~/.local/share/homelab-open-webui/venv
+./scripts/open-webui/start_open_webui.sh            # serves on http://127.0.0.1:8080 (CPU embeddings, 0 VRAM)
+./scripts/open-webui/sync_open_webui_assistants.py  # syncs configs/open-webui/assistants.json
 ```
 
-### 3. Benchmarks
+### 3. Serving & Tool-Calling Benchmarks
 
 - **Tool-calling reliability baseline (Notion + web search + write guardrail):**
   ```bash
   ./benchmarks/eval_tool_calling.py
   ```
   *RTX 4080 baseline (`qwen4-local`): 5/5 passed (`0.78s–2.77s`/case).*
-- **Inference throughput & context scaling:** see `benchmarks/run_llama_bench.sh`, `benchmarks/measure_context.sh`, and [docs/corrected-baseline-metrics.md](docs/corrected-baseline-metrics.md).
-
-### 4. Quant Finance Backtesting (`quant-moe/`)
-
-Walk-forward backtesting harness and strategy ablations (see `quant-moe/README.md` and `quant-moe/data/strategies/INVENTORY.md`):
-
-```bash
-cd quant-moe
-.venv/bin/python scripts/ablation_wf.py
-```
+- **Throughput & context scaling:** `benchmarks/run_llama_bench.sh`, `benchmarks/measure_context.sh`, and [docs/corrected-baseline-metrics.md](docs/corrected-baseline-metrics.md).
 
 ## Security & Git Hygiene
 
-- Model weights (`*.gguf`), market data (`quant-moe/data/market_data/`), HMM fit caches (`quant-moe/data/cache/`), virtualenvs, and secrets (`~/.config/homelab/`) are kept out of Git.
-- Local inference servers bind strictly to `127.0.0.1`; remote/LAN access to Open WebUI is intended to run over private **Tailscale Serve** HTTPS (see [docs/mac-studio-bootstrap.md](docs/mac-studio-bootstrap.md)).
+- Model weights (`*.gguf`, `*.safetensors`), virtualenvs, Open WebUI SQLite data (`~/.local/share/homelab-open-webui/`), and secrets (`~/.config/homelab/`) stay out of Git.
+- Local inference servers bind strictly to `127.0.0.1`; remote access runs over private **Tailscale Serve** HTTPS (see [docs/mac-studio-bootstrap.md](docs/mac-studio-bootstrap.md)).

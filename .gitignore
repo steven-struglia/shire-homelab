@@ -20,11 +20,3 @@ __pycache__/
 
 # Pi project-local package installs
 .pi/npm/
-
-# Market data — regenerable via quant-moe/scripts/download_market_data.py
-quant-moe/data/market_data/
-quant-moe/data/cache/
-quant-moe/cache_variants.done
-
-# Local Orca drops / large PDFs
-.orca/

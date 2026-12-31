@@ -38,13 +38,13 @@ Manny's MacBook (macOS)                    Mac Studio (128 GB unified memory)
 ### Prerequisites
 - Install **uv** (`curl -LsSf https://astral.sh/uv/install.sh | sh`)
 - Install **Tailscale** (signed into the same tailnet as Manny's MacBook)
-- Start your Mac Studio OpenAI-compatible inference server (e.g., `llama-server` with Metal or `mlx_lm.server`) bound to `127.0.0.1:9931` (or `9932`) with `--jinja` enabled for tool calling
+- Start your Mac Studio OpenAI-compatible inference server (**MLX** via `mlx_lm.server`, **Splash**, or `llama-server` with Metal) bound to `127.0.0.1` with tool-calling support enabled
 
 ### Clone & install Open WebUI
 ```bash
-git clone <your-repo-url> homelab
+git clone https://github.com/steven-struglia/homelab.git
 cd homelab
-./scripts/install_open_webui.sh
+./scripts/open-webui/install_open_webui.sh
 ```
 
 ### Point Open WebUI at your Mac Studio backend(s)
@@ -63,7 +63,7 @@ OPENAI_API_KEYS="local-mac-studio"
 
 ### Start Open WebUI & sync assistants
 ```bash
-./scripts/start_open_webui.sh
+./scripts/open-webui/start_open_webui.sh
 ```
 
 On a fresh install:
@@ -71,7 +71,7 @@ On a fresh install:
 2. Create Manny's standard **User** account in **Admin Panel → Users → + Add User**.
 3. Sync Manny's declarative assistants (`configs/open-webui/assistants.json`) bound to your Mac Studio model ID:
    ```bash
-   ./scripts/sync_open_webui_assistants.py --base-model <your-model-id>
+   ./scripts/open-webui/sync_open_webui_assistants.py --base-model <your-model-id>
    ```
 4. Re-run the tool-calling benchmark against the Mac Studio model to compare directly against the RTX 4080 baseline:
    ```bash
@@ -116,7 +116,8 @@ This gives a single `https://<mac-studio>.<tailnet>.ts.net` URL that works ident
 |---|---|
 | `configs/open-webui/backends.env` | `~/.config/homelab/open-webui.env` |
 | `configs/open-webui/assistants.json` | `~/.config/homelab/open-webui-secret` |
-| `scripts/install_open_webui.sh` | `~/.local/share/homelab-open-webui/venv/` |
-| `scripts/start_open_webui.sh` | `~/.local/share/homelab-open-webui/data/` |
-| `scripts/sync_open_webui_assistants.py` | |
+| `scripts/open-webui/install_open_webui.sh` | `~/.local/share/homelab-open-webui/venv/` |
+| `scripts/open-webui/start_open_webui.sh` | `~/.local/share/homelab-open-webui/data/` |
+| `scripts/open-webui/sync_open_webui_assistants.py` | |
+| `scripts/inference/` | |
 | `benchmarks/eval_tool_calling.py` | |

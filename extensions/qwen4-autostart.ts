@@ -9,7 +9,7 @@ const healthUrl = "http://127.0.0.1:9932/health";
 const unit = "homelab-qwen4.service";
 const logHint = `journalctl --user -u ${unit} -n 30`;
 const root = resolve(dirname(realpathSync(fileURLToPath(import.meta.url))), "..");
-const serverScript = resolve(root, "scripts/try_qwen4.sh");
+const serverScript = resolve(root, "scripts/inference/try_qwen4.sh");
 
 export default function (pi: ExtensionAPI) {
   let startup: Promise<void> | undefined;

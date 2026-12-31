@@ -1,4 +1,0 @@
-{
-  "style": "cs336",
-  "prompt": "bpe.py contains stub functions for byte-level BPE training. Implement get_pair_counts, merge, and train_bpe exactly as their docstrings specify. Run the tests with `python3 -m unittest` until they pass. Do not modify the test files."
-}

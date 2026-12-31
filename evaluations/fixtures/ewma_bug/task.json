@@ -1,4 +1,0 @@
-{
-  "style": "control",
-  "prompt": "Run the tests in this directory with `python3 -m unittest`, find the bug in stats.py, fix it, and rerun the tests. Do not modify the test files."
-}

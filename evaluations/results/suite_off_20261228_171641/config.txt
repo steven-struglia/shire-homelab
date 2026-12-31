@@ -1,6 +1,0 @@
-model=llama.cpp/qwen3.5-9b-q5
-thinking=off
-runs=10
-tasks=cs336_attention cs336_bpe ewma_bug portfolio_interface quant_leakage
-timeout_s=600
-pi=1.12.0

@@ -1,4 +1,0 @@
-{
-  "style": "quant",
-  "prompt": "signals.py has a rolling z-score signal and a walk-forward train/test splitter for a backtest. The tests fail. Run them with `python3 -m unittest`, find the problems so both functions match their docstrings, fix them, and rerun the tests. Do not modify the test files."
-}

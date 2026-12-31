@@ -235,7 +235,7 @@ def main() -> int:
         results = run_cases(args.url, args.api_key, args.model)
     except urllib.error.URLError as e:
         print(f"Could not reach {args.url}: {e}", file=sys.stderr)
-        print("Start Qwen4 first with: ./scripts/start_qwen4_webui.sh", file=sys.stderr)
+        print("Start Qwen4 first with: ./scripts/inference/start_qwen4_webui.sh", file=sys.stderr)
         return 1
 
     n_pass = sum(r["passed"] for r in results)

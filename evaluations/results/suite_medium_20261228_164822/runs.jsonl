@@ -1,5 +1,0 @@
-{"task": "cs336_attention", "run": 1, "pi_exit": 0, "visible": true, "hidden": true, "tests_untouched": true, "wall_s": 46.43}
-{"task": "cs336_bpe", "run": 1, "pi_exit": 0, "visible": true, "hidden": true, "tests_untouched": true, "wall_s": 37.00}
-{"task": "ewma_bug", "run": 1, "pi_exit": 0, "visible": true, "hidden": true, "tests_untouched": true, "wall_s": 12.17}
-{"task": "portfolio_interface", "run": 1, "pi_exit": 0, "visible": true, "hidden": true, "tests_untouched": true, "wall_s": 23.55}
-{"task": "quant_leakage", "run": 1, "pi_exit": 0, "visible": true, "hidden": true, "tests_untouched": true, "wall_s": 24.23}

@@ -1,4 +1,0 @@
-{
-  "style": "multi-file",
-  "prompt": "In the portfolio package, change load_prices in portfolio/data.py so it returns a dict mapping each ticker to a list of (date, price) tuples sorted by date, instead of a flat list of (date, ticker, price) tuples. Update portfolio/returns.py and portfolio/report.py to use the new format. Run the tests with `python3 -m unittest` until they pass. Do not modify the test files."
-}
