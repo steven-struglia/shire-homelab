@@ -1,0 +1,208 @@
+{
+  "role": "homelab/general",
+  "max_steps": 8,
+  "results": [
+    {
+      "level": "A",
+      "task_id": "json_body_validation",
+      "passed": true,
+      "apply_ok": true,
+      "apply_err": "",
+      "steps_used": 1,
+      "edit_failures": 0,
+      "wall_time_s": 14.63,
+      "local_prompt_tokens": 4918,
+      "local_completion_tokens": 304,
+      "local_tps": 21.7,
+      "frontier_in_tokens_est": 5151,
+      "frontier_out_tokens_est": 429,
+      "frontier_total_tokens_est": 5580,
+      "frontier_cost_usd_est": 0.021888,
+      "upstream_model": "qwen4-local",
+      "verify_exit": 0,
+      "verify_err": "[router] 127.0.0.1 - \"POST /v1/chat/completions HTTP/1.1\" 400 -\n[router] 127.0.0.1 - \"POST /v1/chat/completions HTTP/1.1\" 400 -\n[router] 127.0.0.1 - \"POST /v1/chat/completions HTTP/1.1\" 400 -\n"
+    },
+    {
+      "level": "B",
+      "task_id": "json_body_validation",
+      "passed": true,
+      "steps_used": 5,
+      "edit_failures": 0,
+      "wall_time_s": 36.98,
+      "local_prompt_tokens": 30363,
+      "local_completion_tokens": 893,
+      "local_tps": 25.0,
+      "frontier_in_tokens_est": 745,
+      "frontier_out_tokens_est": 455,
+      "frontier_total_tokens_est": 1200,
+      "frontier_cost_usd_est": 0.00906,
+      "upstream_model": "qwen4-local",
+      "verify_exit": 0,
+      "verify_err": "[router] 127.0.0.1 - \"POST /v1/chat/completions HTTP/1.1\" 400 -\n[router] 127.0.0.1 - \"POST /v1/chat/completions HTTP/1.1\" 400 -\n[router] 127.0.0.1 - \"POST /v1/chat/completions HTTP/1.1\" 400 -\n",
+      "trace": [
+        {
+          "step": 1,
+          "tools": [
+            {
+              "tool": "read_file",
+              "ok": true
+            }
+          ],
+          "prompt_tokens": 1363,
+          "completion_tokens": 27,
+          "elapsed_s": 3.61
+        },
+        {
+          "step": 2,
+          "tools": [
+            {
+              "tool": "read_file",
+              "ok": true
+            }
+          ],
+          "prompt_tokens": 4222,
+          "completion_tokens": 55,
+          "elapsed_s": 4.89
+        },
+        {
+          "step": 3,
+          "tools": [
+            {
+              "tool": "edit_file",
+              "ok": true
+            }
+          ],
+          "prompt_tokens": 7724,
+          "completion_tokens": 343,
+          "elapsed_s": 12.7
+        },
+        {
+          "step": 4,
+          "tools": [
+            {
+              "tool": "run_check",
+              "ok": true
+            }
+          ],
+          "prompt_tokens": 8088,
+          "completion_tokens": 396,
+          "elapsed_s": 11.62
+        },
+        {
+          "step": 5,
+          "event": "done",
+          "prompt_tokens": 8966,
+          "completion_tokens": 72,
+          "elapsed_s": 2.94
+        }
+      ]
+    },
+    {
+      "level": "A",
+      "task_id": "url_query_strip",
+      "passed": true,
+      "apply_ok": true,
+      "apply_err": "",
+      "steps_used": 1,
+      "edit_failures": 0,
+      "wall_time_s": 11.25,
+      "local_prompt_tokens": 4872,
+      "local_completion_tokens": 165,
+      "local_tps": 15.5,
+      "frontier_in_tokens_est": 4983,
+      "frontier_out_tokens_est": 244,
+      "frontier_total_tokens_est": 5227,
+      "frontier_cost_usd_est": 0.018609,
+      "upstream_model": "qwen4-local",
+      "verify_exit": 0,
+      "verify_err": "[router] 127.0.0.1 - \"GET /v1/models?foo=1 HTTP/1.1\" 200 -\n[router] 127.0.0.1 - \"GET /health/ HTTP/1.1\" 200 -\n[router] 127.0.0.1 - \"GET /nope?x=1 HTTP/1.1\" 404 -\n"
+    },
+    {
+      "level": "B",
+      "task_id": "url_query_strip",
+      "passed": true,
+      "steps_used": 6,
+      "edit_failures": 0,
+      "wall_time_s": 30.34,
+      "local_prompt_tokens": 37286,
+      "local_completion_tokens": 704,
+      "local_tps": 24.2,
+      "frontier_in_tokens_est": 633,
+      "frontier_out_tokens_est": 360,
+      "frontier_total_tokens_est": 993,
+      "frontier_cost_usd_est": 0.007299,
+      "upstream_model": "qwen4-local",
+      "verify_exit": 0,
+      "verify_err": "[router] 127.0.0.1 - \"GET /v1/models?foo=1 HTTP/1.1\" 200 -\n[router] 127.0.0.1 - \"GET /health/ HTTP/1.1\" 200 -\n[router] 127.0.0.1 - \"GET /nope?x=1 HTTP/1.1\" 404 -\n",
+      "trace": [
+        {
+          "step": 1,
+          "tools": [
+            {
+              "tool": "read_file",
+              "ok": true
+            }
+          ],
+          "prompt_tokens": 1252,
+          "completion_tokens": 27,
+          "elapsed_s": 2.68
+        },
+        {
+          "step": 2,
+          "tools": [
+            {
+              "tool": "read_file",
+              "ok": true
+            }
+          ],
+          "prompt_tokens": 4111,
+          "completion_tokens": 55,
+          "elapsed_s": 4.53
+        },
+        {
+          "step": 3,
+          "tools": [
+            {
+              "tool": "edit_file",
+              "ok": true
+            }
+          ],
+          "prompt_tokens": 7613,
+          "completion_tokens": 96,
+          "elapsed_s": 6.16
+        },
+        {
+          "step": 4,
+          "tools": [
+            {
+              "tool": "edit_file",
+              "ok": true
+            }
+          ],
+          "prompt_tokens": 7730,
+          "completion_tokens": 134,
+          "elapsed_s": 4.09
+        },
+        {
+          "step": 5,
+          "tools": [
+            {
+              "tool": "run_check",
+              "ok": true
+            }
+          ],
+          "prompt_tokens": 7885,
+          "completion_tokens": 331,
+          "elapsed_s": 9.35
+        },
+        {
+          "step": 6,
+          "event": "done",
+          "prompt_tokens": 8695,
+          "completion_tokens": 61,
+          "elapsed_s": 2.32
+        }
+      ]
+    }
+  ]
+}

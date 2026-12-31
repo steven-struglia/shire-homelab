@@ -17,7 +17,8 @@ model="$store/Agnes-3.1-Flash-${QUANT}.gguf"
 PORT="${PORT:-9932}"
 CTX_SIZE="${CTX_SIZE:-32768}"
 KV_TYPE="${KV_TYPE:-q4_0}"
-N_CPU_MOE="${N_CPU_MOE:-30}"
+N_CPU_MOE="${N_CPU_MOE:-26}"
+LOAD_MODE="${LOAD_MODE:-none}"
 
 [[ -x "$server" ]] || { echo "llama-server not found: $server" >&2; exit 1; }
 [[ -f "$model" ]] || {
@@ -27,7 +28,7 @@ N_CPU_MOE="${N_CPU_MOE:-30}"
 }
 
 if curl -fsS --max-time 2 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then
-  echo "Something is already serving on 127.0.0.1:$PORT (stop qwen4 first: ./scripts/homelab.sh down qwen4)." >&2
+  echo "Something is already serving on 127.0.0.1:$PORT (stop qwen4 first: ./scripts/shire.sh down qwen4)." >&2
   exit 1
 fi
 
@@ -37,10 +38,11 @@ if (( mem_gb < 22 )); then
   echo "Run 'wsl --shutdown' in Windows PowerShell to apply C:\\Users\\Steven\\.wslconfig (memory=26GB)." >&2
 fi
 
-echo "Starting Agnes-3.1-Flash (${QUANT}, ctx=${CTX_SIZE}, kv=${KV_TYPE}, n-cpu-moe=${N_CPU_MOE}) on http://127.0.0.1:${PORT}"
+echo "Starting Agnes-3.1-Flash (${QUANT}, ctx=${CTX_SIZE}, kv=${KV_TYPE}, n-cpu-moe=${N_CPU_MOE}, load-mode=${LOAD_MODE}) on http://127.0.0.1:${PORT}"
 exec "$server" --model "$model" --alias agnes-3.1-flash-local \
   --host 127.0.0.1 --port "$PORT" --ctx-size "$CTX_SIZE" --parallel 1 \
-  --n-gpu-layers 999 --n-cpu-moe "$N_CPU_MOE" --flash-attn on --jinja \
+  --n-gpu-layers 999 --n-cpu-moe "$N_CPU_MOE" --load-mode "$LOAD_MODE" \
+  --flash-attn on --jinja \
   -ot "per_layer_token_embd.weight=CPU" \
   --cache-type-k "$KV_TYPE" --cache-type-v "$KV_TYPE" \
   --temp 1.0 --top-p 0.95 --top-k 20
