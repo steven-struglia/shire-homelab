@@ -330,7 +330,8 @@ def make_handler(cfg: dict):
             routed_role = requested_model
             route_reason = "explicit"
             auto = cfg.get("auto", {})
-            if auto.get("enabled") and requested_model == auto.get("role_id", "homelab/auto"):
+            is_auto = bool(auto.get("enabled")) and requested_model == auto.get("role_id", "homelab/auto")
+            if is_auto:
                 routed_role, route_reason = classify_auto_role(cfg, payload)
 
             targets = resolve_targets(cfg, routed_role)
@@ -400,20 +401,24 @@ def make_handler(cfg: dict):
                         self.end_headers()
                         self.wfile.write(data)
                     conn.close()
-                    log_telemetry(
-                        cfg,
-                        {
-                            "ts": int(time.time()),
-                            "requested": requested_model,
-                            "routed_role": routed_role,
-                            "reason": route_reason,
-                            "backend": bname,
-                            "upstream_model": upstream_model,
-                            "stream": is_stream,
-                            "status": resp.status,
-                            "elapsed_ms": round((time.perf_counter() - t_req) * 1000, 1),
-                        },
-                    )
+                    rec = {
+                        "ts": int(time.time()),
+                        "requested": requested_model,
+                        "routed_role": routed_role,
+                        "reason": route_reason,
+                        "backend": bname,
+                        "upstream_model": upstream_model,
+                        "stream": is_stream,
+                        "status": resp.status,
+                        "elapsed_ms": round((time.perf_counter() - t_req) * 1000, 1),
+                    }
+                    if is_auto:
+                        rec["peer"] = {
+                            "addr": self.client_address[0],
+                            "user_agent": (self.headers.get("User-Agent") or "")[:120],
+                            "forwarded_for": self.headers.get("X-Forwarded-For"),
+                        }
+                    log_telemetry(cfg, rec)
                     return
                 except Exception as e:
                     last_err = f"{bname} ({bcfg['base_url']}): {e}"
