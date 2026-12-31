@@ -37,9 +37,10 @@ homelab/
 │   ├── open-webui/         # Declarative backends, web search, Notion MCP, assistants, UI filters
 │   │   └── functions/      # Open WebUI Filter plugins (usage_display.py — 0-token ctx/tok/s bar)
 │   └── router/             # Role-to-backend routing table & homelab/auto config (routes.toml)
-├── gateway/                # OpenAI /v1 role router (router.py) & Whisper STT server (whisper_server.py)
+├── gateway/                # OpenAI /v1 role router, Local Workers MCP, & Whisper STT server
 ├── scripts/
-│   ├── gateway/            # Router launcher (start_router.sh)
+│   ├── homelab.sh          # One-command stack supervisor (up llm|media, down, status, logs)
+│   ├── gateway/            # Router & Local Workers MCP launchers
 │   ├── inference/          # Local LLM launchers (Qwen4 on CUDA today; MLX/Splash later)
 │   ├── media/              # ComfyUI (Flux.1-schnell) + Whisper STT install & launch scripts
 │   └── open-webui/         # Open WebUI, Open Terminal, assistant sync, and function sync scripts
@@ -52,6 +53,15 @@ homelab/
 
 ## Quick Start
 
+### One-Command Stack Launcher
+
+```bash
+./scripts/homelab.sh up llm      # qwen4 + router + workers-mcp + open-terminal + whisper + open-webui
+./scripts/homelab.sh up media    # stops qwen4, starts comfyui + router + workers-mcp + open-terminal + whisper + open-webui
+./scripts/homelab.sh status      # live health & PID table for all services
+./scripts/homelab.sh down        # stop all managed services
+```
+
 ### 1. Local Inference Node (RTX 4080 — Qwen4 Standard)
 
 - **Qwen4-35B-A3B (`:9932`, 128k ctx, `q4_0` KV cache, ~2,956 tok/s prefill / ~91 tok/s gen):**
@@ -63,12 +73,13 @@ homelab/
   ./scripts/inference/qwen4.sh
   ```
 
-### 2. Role-Based Model Router (`:9900/v1`)
+### 2. Role-Based Model Router (`:9900/v1`) & Local Worker Subagent MCP (`:9901/mcp`)
 
-Maps logical task roles (`homelab/auto`, `homelab/general`, `homelab/creative`, `homelab/review`, `homelab/fast`) to physical backends across heterogeneous engines (`configs/router/routes.toml`, zero external dependencies):
+Maps logical task roles (`homelab/auto`, `homelab/general`, `homelab/creative`, `homelab/review`, `homelab/fast`) to physical backends (`configs/router/routes.toml`), and exposes them as MCP subagent tools (`list_local_roles`, `delegate_local`, `parallel_local`) so Antigravity (`gemini-4-neon` / `claude-opus-5-5`) can orchestrate your local models:
 
 ```bash
 ./scripts/gateway/start_router.sh
+./scripts/gateway/start_workers_mcp.sh
 ```
 
 ### 3. Open WebUI + Open Terminal (`agy acp`)
