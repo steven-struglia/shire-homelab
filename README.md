@@ -31,8 +31,11 @@ homelab/
 │   ├── backends/
 │   │   └── llama/          # llama.cpp presets (RTX 4080); add mlx/ or splash/ for macOS
 │   ├── models/             # Model manifest (quantization, VRAM budgets)
-│   └── open-webui/         # Declarative backends, web search, Notion MCP, assistant presets
+│   ├── open-webui/         # Declarative backends, web search, Notion MCP, assistant presets
+│   └── router/             # Role-to-backend routing table (routes.toml)
+├── gateway/                # Zero-dependency OpenAI /v1 role router (router.py)
 ├── scripts/
+│   ├── gateway/            # Router launcher (start_router.sh)
 │   ├── inference/          # Local inference launchers (llama.cpp today; MLX/Splash later)
 │   └── open-webui/         # Open WebUI install, launch, and assistant sync scripts
 ├── extensions/             # Pi harness extensions (autostart, TPS metrics)
@@ -59,7 +62,15 @@ homelab/
   ./scripts/inference/qwen4.sh
   ```
 
-### 2. Self-Hosted Open WebUI (Web Search + Notion MCP + Assistants)
+### 2. Role-Based Model Router (`:9900/v1`)
+
+Maps logical task roles (`homelab/general`, `homelab/creative`, `homelab/review`, `homelab/fast`) to physical backends across heterogeneous engines (`configs/router/routes.toml`, zero external dependencies):
+
+```bash
+./scripts/gateway/start_router.sh
+```
+
+### 3. Self-Hosted Open WebUI (Web Search + Notion MCP + Assistants)
 
 Runs in an isolated `uv` virtualenv outside Git (`~/.local/share/homelab-open-webui/`), with DuckDuckGo web search and Notion MCP (OAuth 2.1):
 

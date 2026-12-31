@@ -243,7 +243,8 @@ def main() -> int:
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    out_file = OUT_DIR / f"tool_calling_{args.model}_{ts}.json"
+    safe_model = args.model.replace("/", "_").replace(":", "_")
+    out_file = OUT_DIR / f"tool_calling_{safe_model}_{ts}.json"
     out_file.write_text(
         json.dumps(
             {"timestamp_utc": ts, "url": args.url, "model": args.model, "score": f"{n_pass}/{len(results)}", "cases": results},

@@ -81,7 +81,8 @@ def build_model_payload(preset: dict, base_model: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default=os.environ.get("OPEN_WEBUI_URL", "http://127.0.0.1:8080"))
-    ap.add_argument("--base-model", default=os.environ.get("OPEN_WEBUI_BASE_MODEL", "qwen4-local"))
+    ap.add_argument("--base-model", default=os.environ.get("OPEN_WEBUI_BASE_MODEL"),
+                    help="Optional override for all assistants (default: each preset's base_model role)")
     ap.add_argument("--presets", type=Path, default=DEFAULT_PRESETS)
     args = ap.parse_args()
 
@@ -94,7 +95,8 @@ def main() -> int:
     existing_ids = {m["id"] for m in existing} if isinstance(existing, list) else set()
 
     for preset in presets:
-        payload = build_model_payload(preset, args.base_model)
+        target_model = args.base_model or preset.get("base_model", "homelab/general")
+        payload = build_model_payload(preset, target_model)
         mid = payload["id"]
         if mid in existing_ids:
             st, resp = api(args.url, "/api/v1/models/model/update", token=token, payload=payload)
@@ -105,7 +107,7 @@ def main() -> int:
         if st != 200:
             print(f"FAIL {action} {mid} (HTTP {st}): {resp}", file=sys.stderr)
             return 1
-        print(f"OK   {action:7s} {mid:18s} -> base={args.base_model}")
+        print(f"OK   {action:7s} {mid:18s} -> base={target_model}")
 
     print("Done. Assistants are now available in the Open WebUI model picker.")
     return 0

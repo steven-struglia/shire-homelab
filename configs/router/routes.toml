@@ -1,0 +1,79 @@
+# Declarative heterogeneous model router configuration.
+#
+# Frontends (Open WebUI, Pi) request logical task roles (e.g. "homelab/general")
+# from http://127.0.0.1:9900/v1. This file maps each role to one or more
+# OpenAI-compatible /v1 backends across heterogeneous engines (CUDA llama.cpp on
+# RTX 4080, MLX / Splash / Metal on Mac Studio).
+#
+# Secrets (API keys for remote/cloud backends) are referenced by env var name
+# via `api_key_env` so real credentials never enter Git.
+
+[server]
+host = "127.0.0.1"
+port = 9900
+timeout_seconds = 180
+
+# ---------------------------------------------------------------------------
+# Physical inference backends (engine-agnostic OpenAI-compatible /v1)
+# ---------------------------------------------------------------------------
+
+[backends.rtx4080_qwen4]
+engine = "llama.cpp"
+node = "rtx4080-wsl2"
+base_url = "http://127.0.0.1:9932/v1"
+health_url = "http://127.0.0.1:9932/health"
+api_key_env = "HOMELAB_RTX4080_API_KEY"   # optional; defaults to "local"
+privacy = "local"
+
+[backends.rtx4080_qwen35]
+engine = "llama.cpp"
+node = "rtx4080-wsl2"
+base_url = "http://127.0.0.1:9931/v1"
+health_url = "http://127.0.0.1:9931/health"
+api_key_env = "HOMELAB_LLAMA_API_KEY"
+privacy = "local"
+
+# --- Future Mac Studio (128 GB unified memory) backends (uncomment when live) ---
+# [backends.mac_studio_mlx]
+# engine = "mlx"                          # mlx_lm.server or Splash
+# node = "mac-studio-128g"
+# base_url = "http://127.0.0.1:8000/v1"   # or http://<mac-studio-ts-ip>:8000/v1
+# health_url = "http://127.0.0.1:8000/v1/models"
+# api_key_env = "HOMELAB_MAC_STUDIO_API_KEY"
+# privacy = "local"
+
+# ---------------------------------------------------------------------------
+# Logical task roles (exposed via GET /v1/models)
+# ---------------------------------------------------------------------------
+
+[roles."homelab/general"]
+description = "Generalist workhorse: Notion MCP tool calling, client check-ins, coding, reasoning"
+primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
+fallbacks = [
+  { backend = "rtx4080_qwen35", model = "qwen3.5-9b-q5" },
+]
+# Future Mac Studio target:
+# primary = { backend = "mac_studio_mlx", model = "qwen4-q4" }
+
+[roles."homelab/creative"]
+description = "Marketing copy, Instagram hooks/scripts, high-fluency writing"
+primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
+fallbacks = []
+# Future Mac Studio target:
+# primary = { backend = "mac_studio_mlx", model = "muse-glimmer-q8" }
+
+[roles."homelab/review"]
+description = "Independent code review, quant/research critique, second opinion"
+primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
+fallbacks = []
+# Future Mac Studio target:
+# primary = { backend = "mac_studio_mlx", model = "legoreview-q6" }
+
+[roles."homelab/fast"]
+description = "Low-latency daily Q&A, quick web search, lightweight subagents"
+primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
+fallbacks = [
+  { backend = "rtx4080_qwen35", model = "qwen3.5-9b-q5-fast" },
+]
+# Future cluster target (keep RTX 4080 handling fast/small requests):
+# primary = { backend = "rtx4080_qwen35", model = "qwen3.5-9b-q5-fast" }
