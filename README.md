@@ -1,6 +1,6 @@
 ![Shire](docs/assets/shire.png)
 
-# shire
+# Shire
 
 Infrastructure-as-code for **Shire**, a self-hosted, multi-node AI homelab: heterogeneous inference servers, role-based model routing, Open WebUI, MCP connectors (Notion), Antigravity ACP (`agy acp`), UI plugins, and serving benchmarks.
 
