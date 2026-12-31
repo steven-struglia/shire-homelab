@@ -10,8 +10,18 @@ description: >-
 # Frontier-Plans, Local-Executes Orchestration
 
 Use the `homelab-workers` MCP server (`http://127.0.0.1:9901/mcp`) to offload
-bounded subtasks to local hardware via `homelab-router` while keeping planning,
-file writes, and verification in the frontier model.
+bounded subtasks to local hardware via `homelab-router`.
+
+## Choosing Level A vs. Level B
+
+- **Level A (`delegate_local` / `parallel_local`)** — stateless single-shot
+  generation. Frontier owns file reads, edits, and tests. Best for code review,
+  copywriting, log summarization, and parallel fan-out.
+- **Level B (`execute_local_in_worktree`)** — bounded local agent loop
+  (`read_file`, `edit_file`, `write_file`, `run_check`) inside an isolated git
+  worktree. Returns only the final `git diff` + verification result. Best for
+  well-scoped coding tasks with a deterministic `verify_command` (e.g. `pytest`,
+  `eval_routing.py`). Frontier reviews the returned diff before applying/merging.
 
 ## Role Selection
 

@@ -27,6 +27,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from local_executor import execute_in_worktree
+
 PROTOCOL_VERSION = "2025-03-26"
 SERVER_INFO = {"name": "homelab-workers", "version": "0.1.0"}
 
@@ -92,6 +94,24 @@ TOOLS = [
                 }
             },
             "required": ["tasks"],
+        },
+    },
+    {
+        "name": "execute_local_in_worktree",
+        "description": "Level B autonomous local execution: run a bounded read/edit/test agent loop on a local homelab model inside an isolated git worktree, returning only the final git diff, verification result, and token/TPS metrics.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo_path": {"type": "string", "description": "Path to a git repo inside ~/projects (e.g. '/home/lab/projects/homelab')."},
+                "task": {"type": "string", "description": "Clear coding task spec for the local agent."},
+                "verify_command": {"type": "string", "description": "Deterministic test/lint command that must exit 0.", "default": ""},
+                "role": {"type": "string", "default": "homelab/general"},
+                "task_name": {"type": "string", "default": "exec"},
+                "max_steps": {"type": "integer", "default": 8},
+                "timeout_s": {"type": "number", "default": 120.0},
+                "keep_worktree": {"type": "boolean", "default": False},
+            },
+            "required": ["repo_path", "task"],
         },
     },
 ]
@@ -162,6 +182,19 @@ def execute_tool(router_base: str, name: str, arguments: dict) -> dict:
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
             results = list(pool.map(lambda t: call_local_worker(router_base, t), subtasks))
         return {"count": len(results), "results": results}
+
+    if name == "execute_local_in_worktree":
+        return execute_in_worktree(
+            router_base,
+            repo_path=arguments["repo_path"],
+            task=arguments["task"],
+            verify_command=arguments.get("verify_command", ""),
+            role=arguments.get("role") or "homelab/general",
+            task_name=arguments.get("task_name") or "exec",
+            max_steps=int(arguments.get("max_steps") or 8),
+            timeout_s=float(arguments.get("timeout_s") or 120.0),
+            keep_worktree=bool(arguments.get("keep_worktree", False)),
+        )
 
     raise ValueError(f"Unknown tool: {name}")
 

@@ -63,7 +63,7 @@ except Exception as e:
 
 # 3. MCP servers (initialize + tools/list)
 mcp_targets = [
-    ("mcp:workers (:9901)", "http://127.0.0.1:9901/mcp", {"list_local_roles", "delegate_local", "parallel_local"}),
+    ("mcp:workers (:9901)", "http://127.0.0.1:9901/mcp", {"list_local_roles", "delegate_local", "parallel_local", "execute_local_in_worktree"}),
     ("mcp:data (:9902)", "http://127.0.0.1:9902/mcp", {"inspect_dataset", "run_analysis"}),
     ("mcp:browser (:9903)", "http://127.0.0.1:9903/mcp", {"browse_read", "browse_screenshot"}),
     ("mcp:worktree (:9904)", "http://127.0.0.1:9904/mcp", {"create_worktree", "list_worktrees", "show_diff", "run_check", "remove_worktree"}),
