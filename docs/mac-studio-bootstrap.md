@@ -40,11 +40,12 @@ Manny's MacBook (macOS)                    Mac Studio (128 GB unified memory)
 - Install **Tailscale** (signed into the same tailnet as Manny's MacBook)
 - Start your Mac Studio OpenAI-compatible inference server (**MLX** via `mlx_lm.server`, **Splash**, or `llama-server` with Metal) bound to `127.0.0.1` with tool-calling support enabled
 
-### Clone & install Open WebUI
+### Clone & install Open WebUI (+ optional Open Terminal for Antigravity Ultra)
 ```bash
 git clone https://github.com/steven-struglia/homelab.git
 cd homelab
 ./scripts/open-webui/install_open_webui.sh
+./scripts/open-webui/install_open_terminal.sh   # enables native antigravity/* via agy acp
 ```
 
 ### Point Open WebUI at your Mac Studio backend(s)

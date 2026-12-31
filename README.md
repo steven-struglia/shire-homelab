@@ -70,13 +70,15 @@ Maps logical task roles (`homelab/general`, `homelab/creative`, `homelab/review`
 ./scripts/gateway/start_router.sh
 ```
 
-### 3. Self-Hosted Open WebUI (Web Search + Notion MCP + Assistants)
+### 3. Self-Hosted Open WebUI (Web Search + Notion MCP + Assistants + Antigravity ACP)
 
-Runs in an isolated `uv` virtualenv outside Git (`~/.local/share/homelab-open-webui/`), with DuckDuckGo web search and Notion MCP (OAuth 2.1):
+Runs in an isolated `uv` virtualenv outside Git (`~/.local/share/homelab-open-webui/`), with DuckDuckGo web search, Notion MCP (OAuth 2.1), and optional **Open Terminal** (`agy acp`) to expose your Google AI Pro/Ultra `antigravity/*` models natively inside Open WebUI:
 
 ```bash
-./scripts/open-webui/install_open_webui.sh          # one-time install into ~/.local/share/homelab-open-webui/venv
-./scripts/open-webui/start_open_webui.sh            # serves on http://127.0.0.1:8080 (CPU embeddings, 0 VRAM)
+./scripts/open-webui/install_open_webui.sh          # one-time Open WebUI install
+./scripts/open-webui/install_open_terminal.sh       # optional: one-time Open Terminal install (for agy acp)
+./scripts/open-webui/start_open_terminal.sh         # serves Open Terminal on http://127.0.0.1:8001
+./scripts/open-webui/start_open_webui.sh            # serves Open WebUI on http://127.0.0.1:8080
 ./scripts/open-webui/sync_open_webui_assistants.py  # syncs configs/open-webui/assistants.json
 ```
 

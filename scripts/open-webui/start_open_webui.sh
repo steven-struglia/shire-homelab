@@ -39,6 +39,14 @@ if [[ -f "$LOCAL_ENV" ]]; then
 fi
 set +a
 
+# Auto-wire local Open Terminal (for native `antigravity/*` via `agy acp`) if key exists
+OT_KEY_FILE="${OPEN_TERMINAL_KEY_FILE:-$HOME/.config/homelab/open-terminal-key}"
+OT_PORT="${OPEN_TERMINAL_PORT:-8001}"
+if [[ -z "${MACHINE_CONNECTIONS:-}" && -f "$OT_KEY_FILE" ]]; then
+  OT_KEY="$(<"$OT_KEY_FILE")"
+  export MACHINE_CONNECTIONS="[{\"id\":\"local-homelab\",\"name\":\"Homelab (Antigravity ACP)\",\"enabled\":true,\"url\":\"http://127.0.0.1:${OT_PORT}\",\"path\":\"/openapi.json\",\"key\":\"${OT_KEY}\",\"auth_type\":\"bearer\"}]"
+fi
+
 # Quick non-blocking health check on Qwen4 (port 9932)
 if ! curl -fsS --max-time 2 "http://127.0.0.1:9932/health" >/dev/null 2>&1; then
   echo "Note: Qwen4 is not currently running on http://127.0.0.1:9932." >&2
