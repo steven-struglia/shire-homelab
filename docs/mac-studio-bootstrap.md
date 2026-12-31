@@ -40,13 +40,22 @@ Manny's MacBook (macOS)                    Mac Studio (128 GB unified memory)
 - Install **Tailscale** (signed into the same tailnet as Manny's MacBook)
 - Start your Mac Studio OpenAI-compatible inference server (**MLX** via `mlx_lm.server`, **Splash**, or `llama-server` with Metal) bound to `127.0.0.1` with tool-calling support enabled
 
-### Clone & install Open WebUI (+ optional Open Terminal for Antigravity Ultra)
+### Clone, bootstrap, & migrate state
 ```bash
 git clone https://github.com/steven-struglia/homelab.git
 cd homelab
-./scripts/open-webui/install_open_webui.sh
-./scripts/open-webui/install_open_terminal.sh   # enables native antigravity/* via agy acp
+./scripts/homelab.sh bootstrap   # installs Open WebUI, Open Terminal, Whisper, and Data/Browser MCP venvs
 ```
+
+To carry over your existing users, chats, Memories, and Notion OAuth from the Windows PC:
+```bash
+# On Windows/WSL2 PC:
+./scripts/homelab.sh backup
+# Copy ~/.local/state/homelab/backups/homelab-state-*.tar.gz to Mac Studio, then run:
+./scripts/restore_state.sh /path/to/homelab-state-*.tar.gz
+```
+
+*(Once you upgrade to Google AI Ultra 20–30 TB, configure an encrypted `rclone crypt` remote on Google Drive and run `RCLONE_REMOTE="gdrive-crypt:homelab-backups" ./scripts/homelab.sh backup`.)*
 
 ### Point Open WebUI at your Mac Studio backend(s)
 Create `~/.config/homelab/open-webui.env` (outside Git) to override the default RTX 4080 backend URLs or add API keys:
@@ -62,22 +71,17 @@ OPENAI_API_KEYS="local-mac-studio"
 
 *(If migrating existing users/chats from the Windows PC instead of starting fresh, copy `~/.local/share/homelab-open-webui/data/` and `~/.config/homelab/open-webui-secret` to the Mac Studio before first launch.)*
 
-### Start Open WebUI & sync assistants
+### Enable 24/7 auto-start (`launchd`), sync, & verify
 ```bash
-./scripts/open-webui/start_open_webui.sh
+./scripts/homelab.sh install-services   # installs ~/Library/LaunchAgents/com.homelab.*.plist (RunAtLoad + KeepAlive)
+./scripts/homelab.sh sync               # syncs router, MCP servers, Whisper STT, assistants, skills, and usage_display
+./scripts/homelab.sh verify --strict    # asserts all services + MCP servers + routing eval pass
 ```
 
-On a fresh install:
-1. Open `http://127.0.0.1:8080` and create your **Admin** account (first signup bypasses `ENABLE_SIGNUP=false`).
-2. Create Manny's standard **User** account in **Admin Panel → Users → + Add User**.
-3. Sync Manny's declarative assistants (`configs/open-webui/assistants.json`) bound to your Mac Studio model ID:
-   ```bash
-   ./scripts/open-webui/sync_open_webui_assistants.py --base-model <your-model-id>
-   ```
-4. Re-run the tool-calling benchmark against the Mac Studio model to compare directly against the RTX 4080 baseline:
-   ```bash
-   ./benchmarks/eval_tool_calling.py --url http://127.0.0.1:9931/v1 --model <your-model-id>
-   ```
+Re-run the tool-calling benchmark against your Mac Studio model to compare against the RTX 4080 baseline:
+```bash
+./benchmarks/eval_tool_calling.py --url http://127.0.0.1:9900/v1 --model homelab/general
+```
 
 ---
 

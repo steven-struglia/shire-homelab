@@ -3,7 +3,10 @@
 #
 # Usage:
 #   ./scripts/homelab.sh bootstrap       # OS-aware idempotent install of all venvs
-#   ./scripts/homelab.sh sync            # sync Open WebUI config, assistants, and UI filters (1 login)
+#   ./scripts/homelab.sh install-services # macOS: install launchd auto-start LaunchAgents
+#   ./scripts/homelab.sh backup          # hot-backup webui.db + secrets (+ optional rclone upload)
+#   ./scripts/homelab.sh verify          # run end-to-end stack verification suite
+#   ./scripts/homelab.sh sync            # sync Open WebUI config, assistants, prompts, and UI filters (1 login)
 #   ./scripts/homelab.sh up llm          # stops comfyui, starts qwen4 + router + workers-mcp + open-terminal + whisper + open-webui
 #   ./scripts/homelab.sh up media        # stops qwen4, starts comfyui + router + workers-mcp + open-terminal + whisper + open-webui
 #   ./scripts/homelab.sh up <service>    # start one service
@@ -177,6 +180,15 @@ case "$cmd" in
   bootstrap)
     run_bootstrap
     ;;
+  install-services)
+    "$REPO/scripts/install_launchd.sh" ${arg:+"$arg"}
+    ;;
+  backup)
+    "$REPO/scripts/backup_state.sh"
+    ;;
+  verify)
+    "$REPO/scripts/verify_stack.sh" ${arg:+"$arg"}
+    ;;
   sync)
     if [[ -z "${OPEN_WEBUI_TOKEN:-}" ]]; then
       read -r -p "Open WebUI Admin email: " _email
@@ -234,7 +246,7 @@ with urllib.request.urlopen(req, timeout=15) as r:
     tail -n 40 "$LOG_DIR/$arg.log"
     ;;
   *)
-    echo "Usage: $0 {bootstrap|sync|up [llm|media|<service>]|restart <service>|down [<service>]|status|logs <service>}" >&2
+    echo "Usage: $0 {bootstrap|install-services|backup|verify|sync|up [llm|media|<service>]|restart <service>|down [<service>]|status|logs <service>}" >&2
     exit 1
     ;;
 esac
