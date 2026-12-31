@@ -26,7 +26,9 @@ API_KEY="$(<"$KEY_FILE")"
 
 if command -v agy >/dev/null 2>&1; then
   export OPEN_TERMINAL_ANTIGRAVITY_COMMAND="${OPEN_TERMINAL_ANTIGRAVITY_COMMAND:-$(command -v agy)}"
-  echo "Detected Antigravity CLI: $OPEN_TERMINAL_ANTIGRAVITY_COMMAND"
+  # Expose only Antigravity ACP models (hides pi/* ChatGPT/etc. entries in Open WebUI)
+  export OPEN_TERMINAL_AGENTS="${OPEN_TERMINAL_AGENTS:-antigravity}"
+  echo "Detected Antigravity CLI: $OPEN_TERMINAL_ANTIGRAVITY_COMMAND (agents: $OPEN_TERMINAL_AGENTS)"
 else
   echo "Note: 'agy' CLI not found in PATH; antigravity/* models will not appear until agy is installed." >&2
 fi

@@ -53,10 +53,6 @@ homelab/
   ```bash
   ./scripts/inference/start_qwen4_webui.sh
   ```
-- **Qwen3.5-9B (`llama serve` router on `:9931`):**
-  ```bash
-  ./scripts/inference/start_server.sh
-  ```
 - **Pi CLI on local Qwen4 (auto-starts server when needed):**
   ```bash
   ./scripts/inference/qwen4.sh

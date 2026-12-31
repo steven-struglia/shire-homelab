@@ -18,7 +18,7 @@ timeout_seconds = 180
 # ---------------------------------------------------------------------------
 # mode = "rules" : deterministic Tier-1 rules only (<1 ms, zero extra model call)
 # mode = "llm"   : Tier-1 rules first, then fall back to a fast classifier model
-#                  (e.g. katanemo/Arch-Router-1.5B or Qwen3.5-9B on RTX 4080)
+#                  (e.g. katanemo/Arch-Router-1.5B on RTX 4080)
 [auto]
 enabled = true
 role_id = "homelab/auto"
@@ -40,14 +40,6 @@ health_url = "http://127.0.0.1:9932/health"
 api_key_env = "HOMELAB_RTX4080_API_KEY"   # optional; defaults to "local"
 privacy = "local"
 
-[backends.rtx4080_qwen35]
-engine = "llama.cpp"
-node = "rtx4080-wsl2"
-base_url = "http://127.0.0.1:9931/v1"
-health_url = "http://127.0.0.1:9931/health"
-api_key_env = "HOMELAB_LLAMA_API_KEY"
-privacy = "local"
-
 # --- Future Mac Studio (128 GB unified memory) backends (uncomment when live) ---
 # [backends.mac_studio_mlx]
 # engine = "mlx"                          # mlx_lm.server or Splash
@@ -64,9 +56,7 @@ privacy = "local"
 [roles."homelab/general"]
 description = "Generalist workhorse: Notion MCP tool calling, client check-ins, coding, reasoning"
 primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
-fallbacks = [
-  { backend = "rtx4080_qwen35", model = "qwen3.5-9b-q5" },
-]
+fallbacks = []
 # Future Mac Studio target:
 # primary = { backend = "mac_studio_mlx", model = "qwen4-q4" }
 
@@ -78,7 +68,7 @@ fallbacks = []
 # primary = { backend = "mac_studio_mlx", model = "muse-glimmer-q8" }
 
 [roles."homelab/review"]
-description = "Independent code review, quant/research critique, second opinion"
+description = "Independent code review, research critique, second opinion"
 primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
 fallbacks = []
 # Future Mac Studio target:
@@ -87,8 +77,6 @@ fallbacks = []
 [roles."homelab/fast"]
 description = "Low-latency daily Q&A, quick web search, lightweight subagents"
 primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
-fallbacks = [
-  { backend = "rtx4080_qwen35", model = "qwen3.5-9b-q5-fast" },
-]
+fallbacks = []
 # Future cluster target (keep RTX 4080 handling fast/small requests):
-# primary = { backend = "rtx4080_qwen35", model = "qwen3.5-9b-q5-fast" }
+# primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
