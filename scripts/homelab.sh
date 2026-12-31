@@ -3,6 +3,7 @@
 #
 # Usage:
 #   ./scripts/homelab.sh bootstrap       # OS-aware idempotent install of all venvs
+#   ./scripts/homelab.sh sync            # sync Open WebUI config, assistants, and UI filters (1 login)
 #   ./scripts/homelab.sh up llm          # stops comfyui, starts qwen4 + router + workers-mcp + open-terminal + whisper + open-webui
 #   ./scripts/homelab.sh up media        # stops qwen4, starts comfyui + router + workers-mcp + open-terminal + whisper + open-webui
 #   ./scripts/homelab.sh up <service>    # start one service
@@ -168,6 +169,27 @@ case "$cmd" in
   bootstrap)
     run_bootstrap
     ;;
+  sync)
+    if [[ -z "${OPEN_WEBUI_TOKEN:-}" ]]; then
+      read -r -p "Open WebUI Admin email: " _email
+      read -r -s -p "Open WebUI Admin password: " _pass
+      echo
+      OPEN_WEBUI_TOKEN=$(python3 -c '
+import json, sys, urllib.request
+req = urllib.request.Request(
+    "http://127.0.0.1:8080/api/v1/auths/signin",
+    data=json.dumps({"email": sys.argv[1], "password": sys.argv[2]}).encode(),
+    headers={"Content-Type": "application/json"},
+)
+with urllib.request.urlopen(req, timeout=15) as r:
+    print(json.loads(r.read().decode())["token"])
+' "$_email" "$_pass")
+      export OPEN_WEBUI_TOKEN
+    fi
+    "$REPO/scripts/open-webui/sync_open_webui_config.py"
+    "$REPO/scripts/open-webui/sync_open_webui_assistants.py"
+    "$REPO/scripts/open-webui/sync_open_webui_functions.py"
+    ;;
   up)
     case "$arg" in
       llm|"")
@@ -203,7 +225,7 @@ case "$cmd" in
     tail -n 40 "$LOG_DIR/$arg.log"
     ;;
   *)
-    echo "Usage: $0 {bootstrap|up [llm|media|<service>]|restart <service>|down [<service>]|status|logs <service>}" >&2
+    echo "Usage: $0 {bootstrap|sync|up [llm|media|<service>]|restart <service>|down [<service>]|status|logs <service>}" >&2
     exit 1
     ;;
 esac
