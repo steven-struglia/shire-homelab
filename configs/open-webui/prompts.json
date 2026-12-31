@@ -1,0 +1,38 @@
+[
+  {
+    "command": "checkin-summary",
+    "name": "Weekly Client Check-In Summary",
+    "tags": ["coaching", "notion"],
+    "content": "Search my Notion workspace for this week's client check-ins (use a single targeted search first). Group the summary by client with:\n- **Highlights** (wins, metrics, adherence)\n- **Blockers / Flags** (missed check-ins, injuries, plateaus)\n- **Suggested Follow-Up** (1-2 concrete next actions)\n\nDo NOT edit or create any Notion pages until I explicitly approve.\n\nFocus or client filter (optional): {{filter}}"
+  },
+  {
+    "command": "reel-hooks",
+    "name": "Instagram Reel Hooks & Script",
+    "tags": ["marketing", "instagram"],
+    "content": "Topic: {{topic}}\nTarget audience: {{audience}}\n\nGenerate:\n1. **5 scroll-stopping hooks** (under 10 words each, punchy, no clichés)\n2. **Best 30-second Reel script** (Hook -> 3 tight value beats -> single clear CTA)\n3. **Caption + 5 focused hashtags**\n4. **Thumbnail / B-roll visual idea** (short prompt I can also send to Flux image generation)"
+  },
+  {
+    "command": "content-calendar",
+    "name": "7-Day Instagram Content Calendar",
+    "tags": ["marketing", "notion"],
+    "content": "Build a 7-day Instagram content calendar focused on: {{theme}}\n\nReturn a clean Markdown table with columns: **Day | Format (Reel/Carousel/Story) | Hook | Core Point | CTA**.\nMix education, client wins (anonymized), myth-busting, and behind-the-scenes.\nAsk for my approval before saving this table to Notion."
+  },
+  {
+    "command": "analyze-csv",
+    "name": "Deterministic CSV / Data Analysis",
+    "tags": ["analytics", "data"],
+    "content": "Analyze the dataset at `{{file_path}}` (or the data pasted below) using the local Python Data Analyst tool — do NOT estimate arithmetic in your head.\n\n1. Inspect columns, row count, date range, and missing values.\n2. Compute exact summary stats and top/bottom performers for: {{question}}\n3. Generate a clean chart if helpful and summarize the top 3 actionable takeaways."
+  },
+  {
+    "command": "code-review",
+    "name": "Systems & Code Review",
+    "tags": ["engineering", "review"],
+    "content": "Perform a rigorous systems-focused code review of the code below. Prioritize:\n1. **Correctness & subtle bugs** (edge cases, data leakage, race conditions, error handling)\n2. **Performance & memory tradeoffs** (allocations, I/O, latency, concurrency)\n3. **Minimal concrete fixes** (only change what materially improves correctness or clarity)\n\nCode / diff:\n{{code}}"
+  },
+  {
+    "command": "paper-brief",
+    "name": "Technical Paper / Article Brief",
+    "tags": ["research"],
+    "content": "Distill the paper or article below for an experienced ML scientist focusing on systems engineering:\n1. **Core problem & thesis** (2 sentences)\n2. **Key mechanism / architecture** (concrete details, equations/algorithms where relevant)\n3. **Systems tradeoffs** (memory, compute, latency, hardware requirements)\n4. **Skeptical critique** (weak baselines, missing ablations, failure modes)\n5. **How we could test or replicate a small piece on our homelab**\n\nSource:\n{{source}}"
+  }
+]

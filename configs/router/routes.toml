@@ -11,7 +11,10 @@
 [server]
 host = "127.0.0.1"
 port = 9900
+connect_timeout_seconds = 2.0
 timeout_seconds = 180
+circuit_breaker_seconds = 30.0
+telemetry_log = "~/.local/state/homelab/router-telemetry.jsonl"
 
 # ---------------------------------------------------------------------------
 # Automatic prompt routing ("homelab/auto")
@@ -55,6 +58,7 @@ privacy = "local"
 
 [roles."homelab/general"]
 description = "Generalist workhorse: Notion MCP tool calling, client check-ins, coding, reasoning"
+privacy = "local_only"
 primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
 fallbacks = []
 # Future Mac Studio target:
@@ -62,6 +66,7 @@ fallbacks = []
 
 [roles."homelab/creative"]
 description = "Marketing copy, Instagram hooks/scripts, high-fluency writing"
+privacy = "cloud_allowed"
 primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
 fallbacks = []
 # Future Mac Studio target:
@@ -69,6 +74,7 @@ fallbacks = []
 
 [roles."homelab/review"]
 description = "Independent code review, research critique, second opinion"
+privacy = "cloud_allowed"
 primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
 fallbacks = []
 # Future Mac Studio target:
@@ -76,6 +82,7 @@ fallbacks = []
 
 [roles."homelab/fast"]
 description = "Low-latency daily Q&A, quick web search, lightweight subagents"
+privacy = "local_only"
 primary = { backend = "rtx4080_qwen4", model = "qwen4-local" }
 fallbacks = []
 # Future cluster target (keep RTX 4080 handling fast/small requests):

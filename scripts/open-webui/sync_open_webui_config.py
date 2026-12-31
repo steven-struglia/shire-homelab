@@ -85,7 +85,7 @@ def sync_openai(url: str, token: str, router_url: str, router_key: str, keep_dir
     print(f"OK   openai     -> {urls}")
 
 
-def sync_mcp(url: str, token: str, workers_mcp_url: str):
+def sync_mcp(url: str, token: str, workers_mcp_url: str, data_mcp_url: str, browser_mcp_url: str):
     st, cur = api(url, "/api/v1/configs/connectors", token=token)
     if st != 200 or not isinstance(cur, dict):
         sys.exit(f"GET /api/v1/configs/connectors failed (HTTP {st}): {cur}")
@@ -93,31 +93,59 @@ def sync_mcp(url: str, token: str, workers_mcp_url: str):
     conns = list(cur.get("TOOL_SERVER_CONNECTIONS") or [])
     by_url = {c.get("url"): i for i, c in enumerate(conns)}
 
-    workers_entry = {
-        "url": workers_mcp_url,
-        "path": "",
-        "type": "mcp",
-        "auth_type": "none",
-        "key": "",
-        "config": {"enable": True},
-        "info": {
-            "id": "homelab-workers",
-            "name": "Homelab Local Workers",
-            "description": "Delegate bounded subtasks to local homelab models via homelab-router",
+    desired = [
+        {
+            "url": workers_mcp_url,
+            "path": "",
+            "type": "mcp",
+            "auth_type": "none",
+            "key": "",
+            "config": {"enable": True},
+            "info": {
+                "id": "homelab-workers",
+                "name": "Homelab Local Workers",
+                "description": "Delegate bounded subtasks to local homelab models via homelab-router",
+            },
         },
-    }
-    if workers_mcp_url in by_url:
-        conns[by_url[workers_mcp_url]] = {**conns[by_url[workers_mcp_url]], **workers_entry}
-        action = "updated"
-    else:
-        conns.append(workers_entry)
-        action = "added"
+        {
+            "url": data_mcp_url,
+            "path": "",
+            "type": "mcp",
+            "auth_type": "none",
+            "key": "",
+            "config": {"enable": True},
+            "info": {
+                "id": "homelab-data-analyst",
+                "name": "Homelab Data Analyst",
+                "description": "Deterministic pandas/numpy/matplotlib CSV & Excel analytics",
+            },
+        },
+        {
+            "url": browser_mcp_url,
+            "path": "",
+            "type": "mcp",
+            "auth_type": "none",
+            "key": "",
+            "config": {"enable": True},
+            "info": {
+                "id": "homelab-browser",
+                "name": "Homelab Browser (Playwright)",
+                "description": "Headless Chromium rendering for JS-heavy websites",
+            },
+        },
+    ]
+    for entry in desired:
+        u = entry["url"]
+        if u in by_url:
+            conns[by_url[u]] = {**conns[by_url[u]], **entry}
+        else:
+            conns.append(entry)
 
     st, resp = api(url, "/api/v1/configs/connectors", token=token, payload={"TOOL_SERVER_CONNECTIONS": conns})
     if st != 200:
         sys.exit(f"POST /api/v1/configs/connectors failed (HTTP {st}): {resp}")
     ids = [(c.get("info") or {}).get("id") or c.get("url") for c in conns]
-    print(f"OK   mcp        -> {action} homelab-workers (active connectors: {ids})")
+    print(f"OK   mcp        -> synced (active connectors: {ids})")
 
 
 def sync_audio_stt(url: str, token: str, whisper_url: str, whisper_model: str):
@@ -147,6 +175,8 @@ def main() -> int:
     ap.add_argument("--router-url", default=os.environ.get("HOMELAB_ROUTER_V1_URL", "http://127.0.0.1:9900/v1"))
     ap.add_argument("--router-key", default=os.environ.get("HOMELAB_ROUTER_KEY", "homelab-router"))
     ap.add_argument("--workers-mcp-url", default=os.environ.get("HOMELAB_WORKERS_MCP_URL", "http://127.0.0.1:9901/mcp"))
+    ap.add_argument("--data-mcp-url", default=os.environ.get("HOMELAB_DATA_MCP_URL", "http://127.0.0.1:9902/mcp"))
+    ap.add_argument("--browser-mcp-url", default=os.environ.get("HOMELAB_BROWSER_MCP_URL", "http://127.0.0.1:9903/mcp"))
     ap.add_argument("--whisper-url", default=os.environ.get("HOMELAB_WHISPER_URL", "http://127.0.0.1:8002/v1"))
     ap.add_argument("--whisper-model", default=os.environ.get("WHISPER_MODEL", "large-v3-turbo"))
     ap.add_argument("--replace-openai", action="store_true", help="Replace existing OpenAI URLs instead of prepending router")
@@ -154,7 +184,7 @@ def main() -> int:
 
     token = get_token(args.url)
     sync_openai(args.url, token, args.router_url, args.router_key, keep_direct=not args.replace_openai)
-    sync_mcp(args.url, token, args.workers_mcp_url)
+    sync_mcp(args.url, token, args.workers_mcp_url, args.data_mcp_url, args.browser_mcp_url)
     sync_audio_stt(args.url, token, args.whisper_url, args.whisper_model)
     print("Done. Refresh Open WebUI to pick up router models, homelab-workers MCP, and Whisper STT.")
     return 0

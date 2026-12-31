@@ -34,6 +34,9 @@ DEFAULT_CONFIG = REPO / "configs" / "router" / "routes.toml"
 _THREAD_CACHE: dict[str, tuple[str, float]] = {}
 _THREAD_TTL_S = 3600.0
 
+# Circuit breaker: backend_name -> monotonic timestamp until which backend is skipped
+_CIRCUIT_OPEN_UNTIL: dict[str, float] = {}
+
 _REVIEW_RE = re.compile(
     r"(```|diff --git|\b(code review|review this|critique|audit|bug|refactor|traceback|stack trace|backtest|leakage|sharpe)\b)",
     re.I,
@@ -171,26 +174,68 @@ def _classify_via_llm(cfg: dict, prompt: str, fallback_role: str) -> tuple[str, 
     return fallback_role, "llm:fallback"
 
 
+def is_circuit_open(backend_name: str) -> bool:
+    return time.monotonic() < _CIRCUIT_OPEN_UNTIL.get(backend_name, 0.0)
+
+
+def trip_circuit(backend_name: str, cooldown_s: float):
+    _CIRCUIT_OPEN_UNTIL[backend_name] = time.monotonic() + cooldown_s
+
+
+def reset_circuit(backend_name: str):
+    _CIRCUIT_OPEN_UNTIL.pop(backend_name, None)
+
+
+def log_telemetry(cfg: dict, record: dict):
+    """Append metadata-only routing telemetry (never logs prompt content)."""
+    path_str = cfg.get("server", {}).get("telemetry_log", "")
+    if not path_str:
+        return
+    try:
+        p = Path(os.path.expanduser(path_str))
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record) + "\n")
+    except Exception:
+        pass
+
+
 def resolve_targets(cfg: dict, requested_model: str) -> list[tuple[str, dict, str]]:
-    """Return ordered list of (backend_name, backend_cfg, upstream_model)."""
+    """Return ordered list of (backend_name, backend_cfg, upstream_model),
+    enforcing per-role privacy='local_only' against cloud backends."""
     roles = cfg.get("roles", {})
     backends = cfg.get("backends", {})
     if requested_model in roles:
         role = roles[requested_model]
+        role_privacy = role.get("privacy", "local_only")
         entries = [role["primary"], *role.get("fallbacks", [])]
         out = []
         for entry in entries:
             bname = entry["backend"]
             if bname in backends:
-                out.append((bname, backends[bname], entry["model"]))
+                bcfg = backends[bname]
+                if role_privacy == "local_only" and bcfg.get("privacy", "local") != "local":
+                    continue
+                out.append((bname, bcfg, entry["model"]))
         return out
     return []
 
 
-def open_upstream(base_url: str, sub_path: str, method: str, body: bytes | None, api_key: str, timeout: float):
+def open_upstream(
+    base_url: str,
+    sub_path: str,
+    method: str,
+    body: bytes | None,
+    api_key: str,
+    read_timeout: float,
+    connect_timeout: float = 2.0,
+):
     parsed = urllib.parse.urlsplit(base_url.rstrip("/") + sub_path)
     conn_cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
-    conn = conn_cls(parsed.hostname, parsed.port, timeout=timeout)
+    conn = conn_cls(parsed.hostname, parsed.port, timeout=connect_timeout)
+    conn.connect()
+    if conn.sock is not None:
+        conn.sock.settimeout(read_timeout)
     path = parsed.path + (f"?{parsed.query}" if parsed.query else "")
     headers = {"Authorization": f"Bearer {api_key}", "Accept": "*/*"}
     if body is not None:
@@ -202,7 +247,10 @@ def open_upstream(base_url: str, sub_path: str, method: str, body: bytes | None,
 
 
 def make_handler(cfg: dict):
-    timeout = float(cfg.get("server", {}).get("timeout_seconds", 180))
+    srv_cfg = cfg.get("server", {})
+    read_timeout = float(srv_cfg.get("timeout_seconds", 180))
+    connect_timeout = float(srv_cfg.get("connect_timeout_seconds", 2.0))
+    cb_seconds = float(srv_cfg.get("circuit_breaker_seconds", 30.0))
 
     class RouterHandler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -224,6 +272,8 @@ def make_handler(cfg: dict):
                     name: {
                         "engine": b.get("engine"),
                         "node": b.get("node"),
+                        "privacy": b.get("privacy", "local"),
+                        "circuit_open": is_circuit_open(name),
                         "base_url": b.get("base_url"),
                         **check_backend_health(b),
                     }
@@ -297,17 +347,31 @@ def make_handler(cfg: dict):
 
             sub_path = self.path[3:] if self.path.startswith("/v1") else self.path
             last_err = None
+            t_req = time.perf_counter()
             for bname, bcfg, upstream_model in targets:
+                if is_circuit_open(bname):
+                    last_err = f"{bname}: circuit open"
+                    continue
                 fwd = dict(payload)
                 fwd["model"] = upstream_model
                 fwd_bytes = json.dumps(fwd).encode("utf-8")
                 conn = None
                 try:
-                    conn, resp = open_upstream(bcfg["base_url"], sub_path, "POST", fwd_bytes, backend_api_key(bcfg), timeout)
+                    conn, resp = open_upstream(
+                        bcfg["base_url"],
+                        sub_path,
+                        "POST",
+                        fwd_bytes,
+                        backend_api_key(bcfg),
+                        read_timeout=read_timeout,
+                        connect_timeout=connect_timeout,
+                    )
                     if resp.status >= 500:
                         last_err = f"{bname} HTTP {resp.status}: {resp.read(512).decode('utf-8', 'replace')}"
+                        trip_circuit(bname, cb_seconds)
                         conn.close()
                         continue
+                    reset_circuit(bname)
 
                     ctype = resp.getheader("Content-Type", "application/json")
                     is_stream = bool(payload.get("stream")) or "text/event-stream" in ctype
@@ -336,9 +400,24 @@ def make_handler(cfg: dict):
                         self.end_headers()
                         self.wfile.write(data)
                     conn.close()
+                    log_telemetry(
+                        cfg,
+                        {
+                            "ts": int(time.time()),
+                            "requested": requested_model,
+                            "routed_role": routed_role,
+                            "reason": route_reason,
+                            "backend": bname,
+                            "upstream_model": upstream_model,
+                            "stream": is_stream,
+                            "status": resp.status,
+                            "elapsed_ms": round((time.perf_counter() - t_req) * 1000, 1),
+                        },
+                    )
                     return
                 except Exception as e:
                     last_err = f"{bname} ({bcfg['base_url']}): {e}"
+                    trip_circuit(bname, cb_seconds)
                     if conn is not None:
                         try:
                             conn.close()

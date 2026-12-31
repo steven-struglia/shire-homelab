@@ -19,9 +19,9 @@ PID_DIR="$STATE_DIR/pids"
 LOG_DIR="$STATE_DIR/logs"
 mkdir -p "$PID_DIR" "$LOG_DIR"
 
-ALL_SERVICES=(qwen4 comfyui router workers-mcp open-terminal whisper open-webui)
-LLM_PROFILE=(qwen4 router workers-mcp open-terminal whisper open-webui)
-MEDIA_PROFILE=(comfyui router workers-mcp open-terminal whisper open-webui)
+ALL_SERVICES=(qwen4 comfyui router workers-mcp data-mcp browser-mcp open-terminal whisper open-webui)
+LLM_PROFILE=(qwen4 router workers-mcp data-mcp browser-mcp open-terminal whisper open-webui)
+MEDIA_PROFILE=(comfyui router workers-mcp data-mcp browser-mcp open-terminal whisper open-webui)
 
 svc_cmd() {
   case "$1" in
@@ -29,6 +29,8 @@ svc_cmd() {
     comfyui)       echo "$REPO/scripts/media/start_comfyui.sh" ;;
     router)        echo "$REPO/scripts/gateway/start_router.sh" ;;
     workers-mcp)   echo "$REPO/scripts/gateway/start_workers_mcp.sh" ;;
+    data-mcp)      echo "$REPO/scripts/gateway/start_data_analyst_mcp.sh" ;;
+    browser-mcp)   echo "$REPO/scripts/gateway/start_playwright_mcp.sh" ;;
     open-terminal) echo "$REPO/scripts/open-webui/start_open_terminal.sh" ;;
     whisper)       echo "$REPO/scripts/media/start_whisper.sh" ;;
     open-webui)    echo "$REPO/scripts/open-webui/start_open_webui.sh" ;;
@@ -42,6 +44,8 @@ svc_health_url() {
     comfyui)       echo "http://127.0.0.1:8188/system_stats" ;;
     router)        echo "http://127.0.0.1:9900/health" ;;
     workers-mcp)   echo "http://127.0.0.1:9901/health" ;;
+    data-mcp)      echo "http://127.0.0.1:9902/health" ;;
+    browser-mcp)   echo "http://127.0.0.1:9903/health" ;;
     open-terminal) echo "http://127.0.0.1:8001/health" ;;
     whisper)       echo "http://127.0.0.1:8002/health" ;;
     open-webui)    echo "http://127.0.0.1:8080/health" ;;
@@ -51,7 +55,8 @@ svc_health_url() {
 svc_port() {
   case "$1" in
     qwen4) echo 9932 ;; comfyui) echo 8188 ;; router) echo 9900 ;;
-    workers-mcp) echo 9901 ;; open-terminal) echo 8001 ;; whisper) echo 8002 ;; open-webui) echo 8080 ;;
+    workers-mcp) echo 9901 ;; data-mcp) echo 9902 ;; browser-mcp) echo 9903 ;;
+    open-terminal) echo 8001 ;; whisper) echo 8002 ;; open-webui) echo 8080 ;;
   esac
 }
 
@@ -154,6 +159,7 @@ run_bootstrap() {
   "$REPO/scripts/open-webui/install_open_webui.sh"
   "$REPO/scripts/open-webui/install_open_terminal.sh"
   "$REPO/scripts/media/install_whisper.sh"
+  "$REPO/scripts/media/install_tools.sh"
   if [[ "$os" == "Linux" ]]; then
     "$REPO/scripts/media/install_comfyui.sh"
   else
@@ -188,6 +194,7 @@ with urllib.request.urlopen(req, timeout=15) as r:
     fi
     "$REPO/scripts/open-webui/sync_open_webui_config.py"
     "$REPO/scripts/open-webui/sync_open_webui_assistants.py"
+    "$REPO/scripts/open-webui/sync_open_webui_prompts.py"
     "$REPO/scripts/open-webui/sync_open_webui_functions.py"
     ;;
   up)
