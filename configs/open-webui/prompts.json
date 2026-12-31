@@ -34,5 +34,11 @@
     "name": "Technical Paper / Article Brief",
     "tags": ["research"],
     "content": "Distill the paper or article below for an experienced ML scientist focusing on systems engineering:\n1. **Core problem & thesis** (2 sentences)\n2. **Key mechanism / architecture** (concrete details, equations/algorithms where relevant)\n3. **Systems tradeoffs** (memory, compute, latency, hardware requirements)\n4. **Skeptical critique** (weak baselines, missing ablations, failure modes)\n5. **How we could test or replicate a small piece on our homelab**\n\nSource:\n{{source}}"
+  },
+  {
+    "command": "handoff",
+    "name": "Compact Thread Handoff Brief",
+    "tags": ["workflow", "context"],
+    "content": "Distill our conversation so far into a tight, self-contained **continuation brief** (under 30 lines) that I can paste as the first message of a fresh 0%-context chat:\n- **Goal**\n- **Decisions & constraints settled**\n- **Files / artifacts / current state** (exact paths, versions, results)\n- **Open items & exact next step**\n\nOutput ONLY the brief inside a single fenced text block."
   }
 ]

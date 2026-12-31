@@ -85,7 +85,7 @@ def sync_openai(url: str, token: str, router_url: str, router_key: str, keep_dir
     print(f"OK   openai     -> {urls}")
 
 
-def sync_mcp(url: str, token: str, workers_mcp_url: str, data_mcp_url: str, browser_mcp_url: str):
+def sync_mcp(url: str, token: str, workers_mcp_url: str, data_mcp_url: str, browser_mcp_url: str, worktree_mcp_url: str):
     st, cur = api(url, "/api/v1/configs/connectors", token=token)
     if st != 200 or not isinstance(cur, dict):
         sys.exit(f"GET /api/v1/configs/connectors failed (HTTP {st}): {cur}")
@@ -133,6 +133,19 @@ def sync_mcp(url: str, token: str, workers_mcp_url: str, data_mcp_url: str, brow
                 "description": "Headless Chromium rendering for JS-heavy websites",
             },
         },
+        {
+            "url": worktree_mcp_url,
+            "path": "",
+            "type": "mcp",
+            "auth_type": "none",
+            "key": "",
+            "config": {"enable": True},
+            "info": {
+                "id": "homelab-worktree",
+                "name": "Homelab Git Worktree (Codex)",
+                "description": "Isolated git worktrees, test runner, and diff inspection",
+            },
+        },
     ]
     for entry in desired:
         u = entry["url"]
@@ -177,6 +190,7 @@ def main() -> int:
     ap.add_argument("--workers-mcp-url", default=os.environ.get("HOMELAB_WORKERS_MCP_URL", "http://127.0.0.1:9901/mcp"))
     ap.add_argument("--data-mcp-url", default=os.environ.get("HOMELAB_DATA_MCP_URL", "http://127.0.0.1:9902/mcp"))
     ap.add_argument("--browser-mcp-url", default=os.environ.get("HOMELAB_BROWSER_MCP_URL", "http://127.0.0.1:9903/mcp"))
+    ap.add_argument("--worktree-mcp-url", default=os.environ.get("HOMELAB_WORKTREE_MCP_URL", "http://127.0.0.1:9904/mcp"))
     ap.add_argument("--whisper-url", default=os.environ.get("HOMELAB_WHISPER_URL", "http://127.0.0.1:8002/v1"))
     ap.add_argument("--whisper-model", default=os.environ.get("WHISPER_MODEL", "large-v3-turbo"))
     ap.add_argument("--replace-openai", action="store_true", help="Replace existing OpenAI URLs instead of prepending router")
@@ -184,7 +198,7 @@ def main() -> int:
 
     token = get_token(args.url)
     sync_openai(args.url, token, args.router_url, args.router_key, keep_direct=not args.replace_openai)
-    sync_mcp(args.url, token, args.workers_mcp_url, args.data_mcp_url, args.browser_mcp_url)
+    sync_mcp(args.url, token, args.workers_mcp_url, args.data_mcp_url, args.browser_mcp_url, args.worktree_mcp_url)
     sync_audio_stt(args.url, token, args.whisper_url, args.whisper_model)
     print("Done. Refresh Open WebUI to pick up router models, homelab-workers MCP, and Whisper STT.")
     return 0

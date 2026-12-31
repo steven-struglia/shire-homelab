@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import subprocess
@@ -187,7 +188,12 @@ class McpHandler(BaseHTTPRequestHandler):
         if method == "tools/call":
             try:
                 out = execute_tool(params.get("name", ""), params.get("arguments") or {})
-                self.send_json(200, {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps(out, indent=2)}], "isError": False}})
+                content_blocks = [{"type": "text", "text": json.dumps(out, indent=2)}]
+                chart_path = out.get("chart_path") if isinstance(out, dict) else None
+                if chart_path and Path(chart_path).is_file():
+                    b64 = base64.b64encode(Path(chart_path).read_bytes()).decode("ascii")
+                    content_blocks.append({"type": "image", "data": b64, "mimeType": "image/png"})
+                self.send_json(200, {"jsonrpc": "2.0", "id": req_id, "result": {"content": content_blocks, "isError": False}})
             except Exception as e:
                 self.send_json(200, {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": f"Error: {e}"}], "isError": True}})
             return
