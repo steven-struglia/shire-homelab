@@ -18,6 +18,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 SRC_MCP = REPO / "configs" / "antigravity" / "mcp_config.json"
 SRC_SKILLS = REPO / "configs" / "antigravity" / "skills"
+SRC_RULES = REPO / "configs" / "antigravity" / "GEMINI.md"
 
 
 def sync_mcp(dest_dir: Path, dry_run: bool) -> None:
@@ -65,6 +66,18 @@ def sync_skills(dest_dir: Path, dry_run: bool) -> None:
         print(f"OK   antigravity skills -> {dest_skills} (skills: {synced})")
 
 
+def sync_rules(dest_dir: Path, dry_run: bool) -> None:
+    if not SRC_RULES.exists():
+        return
+    dest_file = dest_dir / "GEMINI.md"
+    if dry_run:
+        print(f"[dry-run] Would sync global rules {SRC_RULES} -> {dest_file}")
+        return
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(SRC_RULES, dest_file)
+    print(f"OK   antigravity rules  -> {dest_file}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config-dir", default=os.environ.get("ANTIGRAVITY_CONFIG_DIR", str(Path.home() / ".gemini" / "config")))
@@ -74,6 +87,7 @@ def main() -> int:
     dest_dir = Path(args.config_dir).expanduser()
     sync_mcp(dest_dir, args.dry_run)
     sync_skills(dest_dir, args.dry_run)
+    sync_rules(dest_dir, args.dry_run)
     return 0
 
 

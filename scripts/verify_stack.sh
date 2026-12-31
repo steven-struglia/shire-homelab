@@ -92,17 +92,22 @@ if key_file.exists():
 else:
     record("open-terminal agents", False, f"missing key file {key_file}")
 
-# 5. Antigravity MCP & orchestration skill check
+# 5. Antigravity MCP, orchestration skill, and always-on global rule check
 agy_cfg = Path.home() / ".gemini" / "config"
 mcp_cfg = agy_cfg / "mcp_config.json"
 skill_md = agy_cfg / "skills" / "local-orchestration" / "SKILL.md"
+rules_md = agy_cfg / "GEMINI.md"
 try:
     data = json.loads(mcp_cfg.read_text(encoding="utf-8")) if mcp_cfg.exists() and mcp_cfg.read_text(encoding="utf-8").strip() else {}
     url = ((data.get("mcpServers") or {}).get("homelab-workers") or {}).get("url")
-    ok = url == "http://127.0.0.1:9901/mcp" and skill_md.exists()
-    record("antigravity mcp+skill", ok, f"mcp={url or 'missing'}, skill={'ok' if skill_md.exists() else 'missing'}")
+    ok = url == "http://127.0.0.1:9901/mcp" and skill_md.exists() and rules_md.exists()
+    record(
+        "antigravity local-first",
+        ok,
+        f"mcp={url or 'missing'}, skill={'ok' if skill_md.exists() else 'missing'}, rules={'ok' if rules_md.exists() else 'missing'}",
+    )
 except Exception as e:
-    record("antigravity mcp+skill", False, str(e))
+    record("antigravity local-first", False, str(e))
 
 # 6. Offline routing accuracy eval
 try:

@@ -25,6 +25,7 @@ Runs Open WebUI, `homelab-router`, Notion MCP, Open Terminal (`agy acp`), and al
 | `homelab/creative` | Muse Glimmer Q8 | ~33 GB | Marketing copy, Instagram hooks/scripts, high-fluency writing |
 | `homelab/review` | LegoReview Q6 | ~29 GB | Independent code/architecture review and critique |
 | `homelab/fast` | Qwen4 Q4 (or small MLX) | Shared / fast | Low-latency daily Q&A and web search |
+| *(candidate)* | Agnes 3.1 Flash (`Q4_K_M` / MLX 4-bit) | ~38.7 GB (incl. 11.3 GB lookup table) | Coding-focused Qwen4-35B derivative; benchmark next to Qwen4 Q4 & Glimmer 1.5 |
 
 *(Note: macOS defaults Metal wired memory to ~75% / ~96 GB; keep 2 models hot + lazy-load the 3rd from NVMe, or raise `iogpu.wired_limit_mb`.)*
 
