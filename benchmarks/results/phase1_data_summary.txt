@@ -1,0 +1,74 @@
+================================================================================
+PHASE 1 INFERENCE BENCHMARK - DATA COLLECTION SUMMARY
+================================================================================
+
+1. RAW INFERERENCE BENCHMARK JSONL
+   File: benchmarks/results/raw_timings_phase1.jsonl
+   Records: 15 (5 runs × 3 prompt types)
+   
+2. SERVER STARTUP LOGS / CONFIGURATION
+   File: benchmarks/results/server_configuration.json
+   Contains: Model metadata, args, preset configuration
+   
+3. RUNTIME CONFIGURATION
+   File: benchmarks/results/runtime_config.json
+   Contains: Context size, KV precision, GPU offloading, Flash Attention,
+              batch size, parallel slots, model parameters
+   
+4. GPU MEMORY ALLOCATION
+   File: benchmarks/results/gpu_memory_allocation.txt
+   Measured: 12,233 MiB of 16,376 MiB (74.7% used)
+   
+5. STATISTICS COMPUTATION
+   Script: benchmarks/statistics_computation.py
+   - Deterministic computation from raw measurements
+   - No estimation or inference
+   - Direct calculation from server timing responses
+   
+6. AUTOMATED TESTS
+   Script: benchmarks/test_statistics.py
+   - 14 unit tests
+   - All tests passing
+   - Validates determinism and correctness
+
+================================================================================
+KEY MEASURED VALUES (15 runs)
+================================================================================
+
+Prompt Throughput:
+  Mean: 799.456 tok/s
+  Median: 673.725 tok/s
+  Stdev: 237.760 tok/s
+  Min: 590.971 tok/s
+  Max: 1143.244 tok/s
+
+Generation Throughput:
+  Mean: 84.828 tok/s
+  Median: 84.808 tok/s
+  Stdev: 0.817 tok/s
+  Min: 83.451 tok/s
+  Max: 86.437 tok/s
+
+Latency:
+  Mean: 3.818 s
+  Median: 3.847 s
+  Stdev: 0.616 s
+  Min: 3.056 s
+  Max: 4.565 s
+
+Cache Statistics:
+  Cache hits: 0
+  Cache misses: 15 (100%)
+
+================================================================================
+RUNTIME CONFIGURATION
+================================================================================
+
+Context: 131,072 tokens (configured), 262,144 (max)
+KV Precision: Not specified in GGUF metadata (default float32)
+GPU Offloading: All layers (n-gpu-layers = all)
+Flash Attention: Enabled
+Parallel Slots: 1
+Batch Size: 1 (single request)
+
+================================================================================

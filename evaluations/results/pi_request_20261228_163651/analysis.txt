@@ -1,0 +1,56 @@
+
+== /home/lab/projects/homelab/evaluations/results/pi_request_20261228_163651/bare.request.json
+model=qwen3.5-9b-q5  messages=['system', 'user']  tools=4
+request params: {"stream": true, "stream_options": {"include_usage": true}, "max_tokens": 10741, "chat_template_kwargs": {"enable_thinking": false, "preserve_thinking": true}}
+
+component                                     tokens  share
+TOTAL rendered prompt                           1526 100.0%
+tools (definitions + template instructions)      916  60.0%
+system prompt (raw)                              591  38.7%
+user message(s) (raw)                              4   0.3%
+template overhead (remainder)                     15   1.0%
+
+per tool (raw JSON schema tokens):
+  read                    185
+  bash                    137
+  edit                    281
+  write                   112
+
+system prompt sections:
+      27  (preamble)
+      66  <tools>
+     131  <rules>
+     321  <docs>
+      31  <model>
+      15  <cwd>
+
+== /home/lab/projects/homelab/evaluations/results/pi_request_20261228_163651/repo.request.json
+model=qwen3.5-9b-q5  messages=['system', 'user']  tools=4
+request params: {"stream": true, "stream_options": {"include_usage": true}, "max_tokens": 10232, "chat_template_kwargs": {"enable_thinking": false, "preserve_thinking": true}}
+
+component                                     tokens  share
+TOTAL rendered prompt                           1911 100.0%
+tools (definitions + template instructions)      916  47.9%
+system prompt (raw)                              976  51.1%
+user message(s) (raw)                              4   0.2%
+template overhead (remainder)                     15   0.8%
+
+per tool (raw JSON schema tokens):
+  read                    185
+  bash                    137
+  edit                    281
+  write                   112
+
+system prompt sections:
+      27  (preamble)
+      66  <tools>
+     131  <rules>
+     321  <docs>
+      12  <project_context>
+      18  <project_instructions path="/home/lab/projects/homelab/AGENT
+       5  # AGENTS.md
+      52  ## Purpose
+      78  ## Hardware
+     220  ## Working principles
+      31  <model>
+      15  <cwd>

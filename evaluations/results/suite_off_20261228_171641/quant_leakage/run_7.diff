@@ -1,0 +1,29 @@
+diff -ru /home/lab/projects/homelab/evaluations/fixtures/quant_leakage/work/signals.py /tmp/agent_eval/suite_off_20261228_171641/quant_leakage/run_7/signals.py
+--- /home/lab/projects/homelab/evaluations/fixtures/quant_leakage/work/signals.py	2026-12-28 16:46:02.819752390 -0700
++++ /tmp/agent_eval/suite_off_20261228_171641/quant_leakage/run_7/signals.py	2026-12-28 17:34:16.765864431 -0700
+@@ -10,12 +10,11 @@
+     The value at time i must not depend on any observation after time i.
+     """
+     out = []
+-    half = window // 2
+     for i in range(len(xs)):
+         if i < window:
+             out.append(None)
+             continue
+-        hist = xs[i - half : i + half]
++        hist = xs[i - window : i]
+         mu = sum(hist) / len(hist)
+         sd = math.sqrt(sum((x - mu) ** 2 for x in hist) / len(hist))
+         out.append(None if sd == 0 else (xs[i] - mu) / sd)
+@@ -33,9 +32,9 @@
+     """
+     splits = []
+     start = 0
+-    while start + train_size + test_size < n:
++    while start + train_size + test_size <= n:
+         train = list(range(start, start + train_size))
+-        test = list(range(start + train_size - 1, start + train_size + test_size - 1))
++        test = list(range(start + train_size, start + train_size + test_size))
+         splits.append((train, test))
+         start += test_size
+     return splits

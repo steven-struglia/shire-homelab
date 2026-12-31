@@ -1,0 +1,24 @@
+diff -ru /home/lab/projects/homelab/evaluations/fixtures/cs336_attention/work/attention.py /tmp/agent_eval/suite_off_20261228_171641/cs336_attention/run_7/attention.py
+--- /home/lab/projects/homelab/evaluations/fixtures/cs336_attention/work/attention.py	2026-12-28 16:45:35.284632109 -0700
++++ /tmp/agent_eval/suite_off_20261228_171641/cs336_attention/run_7/attention.py	2026-12-28 17:20:25.321411354 -0700
+@@ -4,7 +4,8 @@
+ 
+ def softmax(xs):
+     """Softmax of a list of floats. Must be numerically stable for large magnitudes."""
+-    exps = [math.exp(x) for x in xs]
++    max_x = max(xs)
++    exps = [math.exp(x - max_x) for x in xs]
+     total = sum(exps)
+     return [e / total for e in exps]
+ 
+@@ -21,8 +22,7 @@
+     d = len(q[0])
+     out = []
+     for i in range(len(q)):
+-        scores = [sum(a * b for a, b in zip(q[i], k[j])) / d for j in range(len(k))]
++        scores = [sum(a * b for a, b in zip(q[i], k[j])) / math.sqrt(d) for j in range(i + 1)]
+         weights = softmax(scores)
+-        weights = [w if j < i else 0.0 for j, w in enumerate(weights)]
+-        out.append([sum(weights[j] * v[j][c] for j in range(len(v))) for c in range(len(v[0]))])
++        out.append([sum(weights[j] * v[j][c] for j in range(len(weights))) for c in range(len(v[0]))])
+     return out

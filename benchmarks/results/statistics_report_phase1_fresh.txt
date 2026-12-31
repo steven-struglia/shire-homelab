@@ -1,0 +1,68 @@
+# Statistics Report
+Generated: 2026-12-28T20:11:28.488077
+Data source: /home/lab/projects/homelab/benchmarks/results/raw_timings_phase1_fresh.jsonl
+
+Loaded 15 records from /home/lab/projects/homelab/benchmarks/results/raw_timings_phase1_fresh.jsonl
+
+=== OVERALL STATISTICS ===
+N runs: 15
+Total prompt tokens: 600
+Total completion tokens: 4800
+Total tokens: 5400
+
+=== PROMPT THROUGHPUT ===
+Mean: 686.957 tok/s
+Median: 586.422 tok/s
+Stdev: 224.352 tok/s
+Variance: 50333.895
+Min: 430.293 tok/s
+Max: 1064.816 tok/s
+
+=== COMPLETION THROUGHPUT ===
+Mean: 84.171 tok/s
+Median: 84.282 tok/s
+Stdev: 0.791 tok/s
+Variance: 0.626
+Min: 81.945 tok/s
+Max: 85.254 tok/s
+
+=== LATENCY ===
+Mean: 3.851 s
+Median: 3.823 s
+Stdev: 0.656 s
+Variance: 0.430
+Min: 3.054 s
+Max: 4.732 s
+
+=== CACHE STATISTICS ===
+Cache hits: 0
+Cache misses: 15
+
+=== GROUPED BY PROMPT TYPE ===
+
+coding:
+  N runs: 5
+  Prompt tokens: 31.0 (mean), 31.0 (median)
+  Completion tokens: 256.0 (mean), 256.0 (median)
+  Generation throughput: 84.174 tok/s (mean)
+  Generation time per token: 11.881 ms (mean)
+  Throughput stdev: 0.716 tok/s
+  Throughput variance: 0.513
+
+finance_reasoning:
+  N runs: 5
+  Prompt tokens: 35.0 (mean), 35.0 (median)
+  Completion tokens: 384.0 (mean), 384.0 (median)
+  Generation throughput: 83.703 tok/s (mean)
+  Generation time per token: 11.949 ms (mean)
+  Throughput stdev: 1.036 tok/s
+  Throughput variance: 1.072
+
+tool_use:
+  N runs: 5
+  Prompt tokens: 54.0 (mean), 54.0 (median)
+  Completion tokens: 320.0 (mean), 320.0 (median)
+  Generation throughput: 84.636 tok/s (mean)
+  Generation time per token: 11.815 ms (mean)
+  Throughput stdev: 0.245 tok/s
+  Throughput variance: 0.060

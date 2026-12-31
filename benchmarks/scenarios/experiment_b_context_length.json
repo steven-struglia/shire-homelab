@@ -1,0 +1,30 @@
+{
+  "experiment_name": "Experiment B: Context Length",
+  "description": "Compare different context window sizes (8k, 16k, 32k)",
+  "model": "qwen3.5-9b-q5",
+  "scenarios": [
+    {
+      "name": "8k",
+      "context_size": 8192,
+      "scenarios": [
+        {"prompt": "Here is a conversation history with 50 turns discussing quantitative finance strategies. Summarize the key insights and extract the trading signals mentioned.", "n_predict": 256, "temperature": 0.6}
+      ]
+    },
+    {
+      "name": "16k", 
+      "context_size": 16384,
+      "scenarios": [
+        {"prompt": "Here is a conversation history with 100 turns discussing quantitative finance strategies. Summarize the key insights and extract the trading signals mentioned.", "n_predict": 256, "temperature": 0.6}
+      ]
+    },
+    {
+      "name": "32k",
+      "context_size": 32768,
+      "scenarios": [
+        {"prompt": "Here is a conversation history with 200 turns discussing quantitative finance strategies. Summarize the key insights and extract the trading signals mentioned.", "n_predict": 256, "temperature": 0.6}
+      ]
+    }
+  ],
+  "metrics": ["time_to_first_token", "generation_throughput", "memory_usage", "quality_score"],
+  "n_repeats": 2
+}

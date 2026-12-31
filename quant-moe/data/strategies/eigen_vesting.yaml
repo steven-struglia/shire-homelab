@@ -1,0 +1,54 @@
+# Strategy DNA: eigen_vesting
+# Sources:
+#   - LinkedIn bullet (Quant Research Lead): "Eigen-vesting with random matrix
+#     theory utilizing Marchenko-Pastur PCA denoising, hierarchical clustering,
+#     and SHAP value sensitivity scores in supervised optimization problems."
+#   - Basis work (owner-confirmed): Scott Rome, "Eigen-vesting III. Random
+#     Matrix Filtering in Finance", https://srome.github.io/Eigenvesting-III-Random-Matrix-Filtering-In-Finance/
+#     (saved copy: data/strategies/refs/eigen3-scott-rome.html)
+#   - Original internal doc: lost / inaccessible (2026-12-29).
+# NOTE: the blog covers the RMT correlation-filtering core only; the LinkedIn
+# bullet adds hierarchical clustering + SHAP sensitivity scores on top. Those
+# extensions are the owner's own work and details are TBD.
+
+strategy_id: eigen_vesting
+family: random_matrix_theory + portfolio_construction
+core_method:
+  # --- RMT correlation filtering (Scott Rome blog) ---
+  data_prep:
+    prices: daily close, large universe (blog: ~100 tickers, 2012-2013)
+    returns: pct_change, drop tickers/days with >50% missing
+    transform: log returns r -> log(1+r) on in-sample
+  theory:
+    wishart_assumption: standardized log-returns approx i.i.d. Normal(0,1)
+    q_ratio: Q = T / N
+    mp_edges: {a: "sigma*(1-sqrt(1/Q))^2", b: "sigma*(1+sqrt(1/Q))^2", sigma: 1}
+    mp_density: "f(x) = sqrt((b-x)(x-a)) / (2*pi*sigma^2*x*Q^-1) on [a,b]"
+    sanity_check: shuffle each row (destroy time structure); eigenvalues should
+      match MP. Deviations => non-random structure in the data.
+    tuning: Q and sigma may be tuned for fit (Merrill Lynch advice in blog)
+  filtering:
+    eigendecomposition: np.linalg.eigh(correlation_matrix)
+    rule: zero all eigenvalues <= b (max theoretical MP eigenvalue)
+    reconstruct: "C_hat = S @ diag(D_filtered) @ S.T; set diagonal to 1"
+    covariance: "Sigma_hat = diag(std) @ C_hat @ diag(std)"
+  portfolio:
+    method: minimum variance, weights prop. to pinv(Sigma) @ 1 (shorts allowed)
+    variants: filtered vs unfiltered Sigma, in/out-of-sample comparison
+    holdout: training_period = 100 days (blog)
+    eval: cumulative returns; short sales removed + weights renormalized
+  market_eigenvalue: largest eigenvalue often dominant (market factor); blog
+    flags it for future work
+# --- Owner extensions (from LinkedIn bullet; details TBD) ---
+extensions:
+  - hierarchical clustering over eigen-structure / filtered correlation matrix
+  - SHAP value sensitivity scores fed into supervised optimization problems
+  # Note (owner, 2026-12-29): the LinkedIn bullet "filtering correlations to
+  # forecast future market regimes and trends via convex optimization and
+  # approximation theory" is a component of THIS strategy, not a separate one.
+  # The convex-opt / approximation-theory aspect likely lives in the SHAP /
+  # supervised-optimization extension above.
+open_questions:
+  - What did the clustering operate on (eigenvalues? filtered C? cluster dendrogram cuts)?
+  - What supervised optimization did SHAP scores feed (feature selection? portfolio opt)?
+  - Universe/period used in the owner's original work (likely proprietary data)

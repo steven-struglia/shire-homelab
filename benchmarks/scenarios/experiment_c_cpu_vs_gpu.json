@@ -1,0 +1,30 @@
+{
+  "experiment_name": "Experiment C: CPU vs GPU Inference",
+  "description": "Compare CPU-only, partial GPU offloading, and full GPU offloading",
+  "model": "qwen3.5-9b-q5",
+  "scenarios": [
+    {
+      "name": "CPU Only",
+      "n_gpu_layers": 0,
+      "scenarios": [
+        {"prompt": "Write a Python function that computes an exponentially weighted moving average and explain edge cases.", "n_predict": 256, "temperature": 0.6}
+      ]
+    },
+    {
+      "name": "Partial GPU (50 layers)",
+      "n_gpu_layers": 50,
+      "scenarios": [
+        {"prompt": "Write a Python function that computes an exponentially weighted moving average and explain edge cases.", "n_predict": 256, "temperature": 0.6}
+      ]
+    },
+    {
+      "name": "Full GPU (99 layers)",
+      "n_gpu_layers": 99,
+      "scenarios": [
+        {"prompt": "Write a Python function that computes an exponentially weighted moving average and explain edge cases.", "n_predict": 256, "temperature": 0.6}
+      ]
+    }
+  ],
+  "metrics": ["time_to_first_token", "generation_throughput", "memory_usage", "power_consumption"],
+  "n_repeats": 3
+}

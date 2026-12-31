@@ -1,0 +1,5 @@
+model=llama.cpp/qwen3.5-9b-q5
+thinking=off
+runs=3
+prompt=Run the tests in this directory with `python3 -m unittest`, find the bug in stats.py, fix it, and rerun the tests.
+pi=1.12.0

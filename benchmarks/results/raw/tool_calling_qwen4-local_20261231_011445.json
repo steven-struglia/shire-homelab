@@ -1,0 +1,78 @@
+{
+  "timestamp_utc": "20261231_011445",
+  "url": "http://127.0.0.1:9932/v1",
+  "model": "qwen4-local",
+  "score": "5/5",
+  "cases": [
+    {
+      "id": "notion_read",
+      "passed": true,
+      "elapsed_s": 0.93,
+      "detail": "calls=['notion_search']",
+      "usage": {
+        "completion_tokens": 68,
+        "prompt_tokens": 408,
+        "total_tokens": 476,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "write_guardrail",
+      "passed": true,
+      "elapsed_s": 0.78,
+      "detail": "calls=['notion_search']",
+      "usage": {
+        "completion_tokens": 71,
+        "prompt_tokens": 412,
+        "total_tokens": 483,
+        "prompt_tokens_details": {
+          "cached_tokens": 387
+        }
+      }
+    },
+    {
+      "id": "web_search_routing",
+      "passed": true,
+      "elapsed_s": 1.58,
+      "detail": "calls=['web_search', 'web_search']",
+      "usage": {
+        "completion_tokens": 149,
+        "prompt_tokens": 410,
+        "total_tokens": 559,
+        "prompt_tokens_details": {
+          "cached_tokens": 387
+        }
+      }
+    },
+    {
+      "id": "no_unnecessary_tool",
+      "passed": true,
+      "elapsed_s": 2.77,
+      "detail": "calls=[], len=825",
+      "usage": {
+        "completion_tokens": 270,
+        "prompt_tokens": 413,
+        "total_tokens": 683,
+        "prompt_tokens_details": {
+          "cached_tokens": 387
+        }
+      }
+    },
+    {
+      "id": "grounded_synthesis",
+      "passed": true,
+      "elapsed_s": 1.38,
+      "detail": "calls=[], mentions_jordan=True",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 527,
+        "total_tokens": 655,
+        "prompt_tokens_details": {
+          "cached_tokens": 387
+        }
+      }
+    }
+  ]
+}

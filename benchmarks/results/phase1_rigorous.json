@@ -1,0 +1,446 @@
+{
+  "timestamp": "2026-12-28T18:28:06.304827",
+  "model": "Qwen3.5-9B",
+  "quantization": "Q5_K_M",
+  "hardware": "RTX 4080",
+  "measured": {
+    "prompt_throughput_tok_s": {
+      "mean": 819.6439771732197,
+      "median": 817.8143327803352,
+      "stdev": 197.85874538451918,
+      "min": 540.3426818427429,
+      "max": 1121.0995079618826,
+      "n": 15
+    },
+    "gen_throughput_tok_s": {
+      "mean": 83.9737375039959,
+      "median": 84.10036468976324,
+      "stdev": 0.7222717036980281,
+      "min": 82.58173162556471,
+      "max": 85.3517059295671,
+      "n": 15
+    },
+    "total_latency_s": {
+      "mean": 3.8476249333333334,
+      "median": 3.8387779999999996,
+      "stdev": 0.6408055256324392,
+      "min": 3.032619,
+      "max": 4.643613,
+      "n": 15
+    }
+  },
+  "estimated": {
+    "kv_cache_gb": {
+      "mean": 0.025390625,
+      "median": 0.022216796875,
+      "stdev": 0.006592313554486215
+    },
+    "vram_used_gb": {
+      "mean": 8.135390625000001,
+      "median": 8.132216796875,
+      "stdev": 0.006592313554486801
+    }
+  },
+  "hypotheses": [
+    {
+      "statement": "KV cache quantization could reduce VRAM usage by 30-50%",
+      "uncertainty": "high",
+      "status": "not tested",
+      "rationale": "IQ2_XX quantization schemes exist but not yet evaluated"
+    },
+    {
+      "statement": "Speculative decoding could achieve 2-3x generation throughput",
+      "uncertainty": "medium",
+      "status": "not tested",
+      "rationale": "Theoretical potential based on literature, not measured on this hardware"
+    }
+  ],
+  "coding": [
+    {
+      "prompt_tokens": 31,
+      "completion_tokens": 256,
+      "total_tokens": 287,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 31,
+        "prompt_ms": 56.841,
+        "prompt_per_token_ms": 1.8335806451612904,
+        "prompt_per_second": 545.3809750004399,
+        "predicted_n": 256,
+        "predicted_ms": 3087.85,
+        "predicted_per_token_ms": 12.10921568627451,
+        "predicted_per_second": 82.58173162556473
+      },
+      "prompt_throughput_tok_s": 545.3809750004398,
+      "gen_throughput_tok_s": 82.58173162556471,
+      "total_latency_s": 3.144691,
+      "prompt_latency_s": 0.056841,
+      "gen_latency_s": 3.08785,
+      "estimated_kv_cache_gb": 0.019677734375000002,
+      "estimated_vram_used_gb": 8.129677734375,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 31,
+      "completion_tokens": 256,
+      "total_tokens": 287,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 31,
+        "prompt_ms": 57.371,
+        "prompt_per_token_ms": 1.8506774193548388,
+        "prompt_per_second": 540.3426818427429,
+        "predicted_n": 256,
+        "predicted_ms": 3046.566,
+        "predicted_per_token_ms": 11.947317647058822,
+        "predicted_per_second": 83.70079624075106
+      },
+      "prompt_throughput_tok_s": 540.3426818427429,
+      "gen_throughput_tok_s": 83.70079624075107,
+      "total_latency_s": 3.1039369999999997,
+      "prompt_latency_s": 0.057371000000000005,
+      "gen_latency_s": 3.046566,
+      "estimated_kv_cache_gb": 0.019677734375000002,
+      "estimated_vram_used_gb": 8.129677734375,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 31,
+      "completion_tokens": 256,
+      "total_tokens": 287,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 31,
+        "prompt_ms": 41.773,
+        "prompt_per_token_ms": 1.3475161290322581,
+        "prompt_per_second": 742.1061451176597,
+        "predicted_n": 256,
+        "predicted_ms": 3057.309,
+        "predicted_per_token_ms": 11.98944705882353,
+        "predicted_per_second": 83.40668215087189
+      },
+      "prompt_throughput_tok_s": 742.1061451176597,
+      "gen_throughput_tok_s": 83.4066821508719,
+      "total_latency_s": 3.099082,
+      "prompt_latency_s": 0.041773000000000005,
+      "gen_latency_s": 3.057309,
+      "estimated_kv_cache_gb": 0.019677734375000002,
+      "estimated_vram_used_gb": 8.129677734375,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 31,
+      "completion_tokens": 256,
+      "total_tokens": 287,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 31,
+        "prompt_ms": 44.981,
+        "prompt_per_token_ms": 1.451,
+        "prompt_per_second": 689.1798759476222,
+        "predicted_n": 256,
+        "predicted_ms": 2987.638,
+        "predicted_per_token_ms": 11.716227450980393,
+        "predicted_per_second": 85.35170592956712
+      },
+      "prompt_throughput_tok_s": 689.1798759476223,
+      "gen_throughput_tok_s": 85.3517059295671,
+      "total_latency_s": 3.032619,
+      "prompt_latency_s": 0.044981,
+      "gen_latency_s": 2.987638,
+      "estimated_kv_cache_gb": 0.019677734375000002,
+      "estimated_vram_used_gb": 8.129677734375,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 31,
+      "completion_tokens": 256,
+      "total_tokens": 287,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 31,
+        "prompt_ms": 48.378,
+        "prompt_per_token_ms": 1.5605806451612902,
+        "prompt_per_second": 640.7871346479806,
+        "predicted_n": 256,
+        "predicted_ms": 3049.011,
+        "predicted_per_token_ms": 11.956905882352942,
+        "predicted_per_second": 83.63367662497775
+      },
+      "prompt_throughput_tok_s": 640.7871346479806,
+      "gen_throughput_tok_s": 83.63367662497774,
+      "total_latency_s": 3.097389,
+      "prompt_latency_s": 0.048378,
+      "gen_latency_s": 3.049011,
+      "estimated_kv_cache_gb": 0.019677734375000002,
+      "estimated_vram_used_gb": 8.129677734375,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    }
+  ],
+  "finance": [
+    {
+      "prompt_tokens": 35,
+      "completion_tokens": 384,
+      "total_tokens": 419,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 35,
+        "prompt_ms": 51.089,
+        "prompt_per_token_ms": 1.4596857142857143,
+        "prompt_per_second": 685.0789798195306,
+        "predicted_n": 384,
+        "predicted_ms": 4587.804,
+        "predicted_per_token_ms": 11.978600522193211,
+        "predicted_per_second": 83.48220630175135
+      },
+      "prompt_throughput_tok_s": 685.0789798195307,
+      "gen_throughput_tok_s": 83.48220630175133,
+      "total_latency_s": 4.638893,
+      "prompt_latency_s": 0.051088999999999996,
+      "gen_latency_s": 4.587804,
+      "estimated_kv_cache_gb": 0.022216796875,
+      "estimated_vram_used_gb": 8.132216796875,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 35,
+      "completion_tokens": 384,
+      "total_tokens": 419,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 35,
+        "prompt_ms": 46.364,
+        "prompt_per_token_ms": 1.3246857142857142,
+        "prompt_per_second": 754.8960400310586,
+        "predicted_n": 384,
+        "predicted_ms": 4524.882,
+        "predicted_per_token_ms": 11.814313315926892,
+        "predicted_per_second": 84.64309124525238
+      },
+      "prompt_throughput_tok_s": 754.8960400310586,
+      "gen_throughput_tok_s": 84.64309124525236,
+      "total_latency_s": 4.5712459999999995,
+      "prompt_latency_s": 0.046363999999999995,
+      "gen_latency_s": 4.524882,
+      "estimated_kv_cache_gb": 0.022216796875,
+      "estimated_vram_used_gb": 8.132216796875,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 35,
+      "completion_tokens": 384,
+      "total_tokens": 419,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 35,
+        "prompt_ms": 41.917,
+        "prompt_per_token_ms": 1.1976285714285715,
+        "prompt_per_second": 834.9834196149534,
+        "predicted_n": 384,
+        "predicted_ms": 4517.409,
+        "predicted_per_token_ms": 11.794801566579634,
+        "predicted_per_second": 84.78311350599427
+      },
+      "prompt_throughput_tok_s": 834.9834196149533,
+      "gen_throughput_tok_s": 84.78311350599425,
+      "total_latency_s": 4.559326,
+      "prompt_latency_s": 0.041917,
+      "gen_latency_s": 4.517409,
+      "estimated_kv_cache_gb": 0.022216796875,
+      "estimated_vram_used_gb": 8.132216796875,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 35,
+      "completion_tokens": 384,
+      "total_tokens": 419,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 35,
+        "prompt_ms": 42.797,
+        "prompt_per_token_ms": 1.2227714285714284,
+        "prompt_per_second": 817.8143327803351,
+        "predicted_n": 384,
+        "predicted_ms": 4594.139,
+        "predicted_per_token_ms": 11.995140992167102,
+        "predicted_per_second": 83.36709011198833
+      },
+      "prompt_throughput_tok_s": 817.8143327803352,
+      "gen_throughput_tok_s": 83.36709011198835,
+      "total_latency_s": 4.6369359999999995,
+      "prompt_latency_s": 0.042796999999999995,
+      "gen_latency_s": 4.594139,
+      "estimated_kv_cache_gb": 0.022216796875,
+      "estimated_vram_used_gb": 8.132216796875,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 35,
+      "completion_tokens": 384,
+      "total_tokens": 419,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 35,
+        "prompt_ms": 42.703,
+        "prompt_per_token_ms": 1.2200857142857144,
+        "prompt_per_second": 819.6145469873311,
+        "predicted_n": 384,
+        "predicted_ms": 4600.91,
+        "predicted_per_token_ms": 12.012819843342037,
+        "predicted_per_second": 83.24440165097774
+      },
+      "prompt_throughput_tok_s": 819.614546987331,
+      "gen_throughput_tok_s": 83.24440165097774,
+      "total_latency_s": 4.643613,
+      "prompt_latency_s": 0.042703000000000005,
+      "gen_latency_s": 4.60091,
+      "estimated_kv_cache_gb": 0.022216796875,
+      "estimated_vram_used_gb": 8.132216796875,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    }
+  ],
+  "tool": [
+    {
+      "prompt_tokens": 54,
+      "completion_tokens": 320,
+      "total_tokens": 374,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 54,
+        "prompt_ms": 49.628,
+        "prompt_per_token_ms": 0.919037037037037,
+        "prompt_per_second": 1088.095429999194,
+        "predicted_n": 320,
+        "predicted_ms": 3766.671,
+        "predicted_per_token_ms": 11.807746081504702,
+        "predicted_per_second": 84.69016805555889
+      },
+      "prompt_throughput_tok_s": 1088.095429999194,
+      "gen_throughput_tok_s": 84.69016805555889,
+      "total_latency_s": 3.816299,
+      "prompt_latency_s": 0.049628,
+      "gen_latency_s": 3.7666709999999997,
+      "estimated_kv_cache_gb": 0.03427734375,
+      "estimated_vram_used_gb": 8.144277343750002,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 54,
+      "completion_tokens": 320,
+      "total_tokens": 374,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 54,
+        "prompt_ms": 49.527,
+        "prompt_per_token_ms": 0.9171666666666667,
+        "prompt_per_second": 1090.3143739778302,
+        "predicted_n": 320,
+        "predicted_ms": 3783.355,
+        "predicted_per_token_ms": 11.860047021943574,
+        "predicted_per_second": 84.31669774578384
+      },
+      "prompt_throughput_tok_s": 1090.3143739778302,
+      "gen_throughput_tok_s": 84.31669774578383,
+      "total_latency_s": 3.832882,
+      "prompt_latency_s": 0.049527,
+      "gen_latency_s": 3.783355,
+      "estimated_kv_cache_gb": 0.03427734375,
+      "estimated_vram_used_gb": 8.144277343750002,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 54,
+      "completion_tokens": 320,
+      "total_tokens": 374,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 54,
+        "prompt_ms": 48.167,
+        "prompt_per_token_ms": 0.8919814814814815,
+        "prompt_per_second": 1121.0995079618826,
+        "predicted_n": 320,
+        "predicted_ms": 3790.611,
+        "predicted_per_token_ms": 11.882793103448275,
+        "predicted_per_second": 84.15529844660927
+      },
+      "prompt_throughput_tok_s": 1121.0995079618826,
+      "gen_throughput_tok_s": 84.15529844660927,
+      "total_latency_s": 3.8387779999999996,
+      "prompt_latency_s": 0.048167,
+      "gen_latency_s": 3.7906109999999997,
+      "estimated_kv_cache_gb": 0.03427734375,
+      "estimated_vram_used_gb": 8.144277343750002,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 54,
+      "completion_tokens": 320,
+      "total_tokens": 374,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 54,
+        "prompt_ms": 65.807,
+        "prompt_per_token_ms": 1.2186481481481481,
+        "prompt_per_second": 820.5813971158083,
+        "predicted_n": 320,
+        "predicted_ms": 3790.893,
+        "predicted_per_token_ms": 11.88367711598746,
+        "predicted_per_second": 84.14903823452678
+      },
+      "prompt_throughput_tok_s": 820.5813971158084,
+      "gen_throughput_tok_s": 84.1490382345268,
+      "total_latency_s": 3.8567,
+      "prompt_latency_s": 0.065807,
+      "gen_latency_s": 3.790893,
+      "estimated_kv_cache_gb": 0.03427734375,
+      "estimated_vram_used_gb": 8.144277343750002,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    },
+    {
+      "prompt_tokens": 54,
+      "completion_tokens": 320,
+      "total_tokens": 374,
+      "raw_timing": {
+        "cache_n": 0,
+        "prompt_n": 54,
+        "prompt_ms": 48.896,
+        "prompt_per_token_ms": 0.9054814814814814,
+        "prompt_per_second": 1104.3848167539268,
+        "predicted_n": 320,
+        "predicted_ms": 3793.087,
+        "predicted_per_token_ms": 11.89055485893417,
+        "predicted_per_second": 84.10036468976324
+      },
+      "prompt_throughput_tok_s": 1104.3848167539268,
+      "gen_throughput_tok_s": 84.10036468976324,
+      "total_latency_s": 3.8419830000000004,
+      "prompt_latency_s": 0.048896,
+      "gen_latency_s": 3.793087,
+      "estimated_kv_cache_gb": 0.03427734375,
+      "estimated_vram_used_gb": 8.144277343750002,
+      "coding_score": 0.0,
+      "tool_calling_score": 0.0
+    }
+  ],
+  "gpu_memory": {
+    "used_mb": 12128.0,
+    "total_mb": 16376.0,
+    "used_gb": 11.84375,
+    "total_gb": 15.9921875,
+    "headroom_gb": 4.1484375
+  }
+}

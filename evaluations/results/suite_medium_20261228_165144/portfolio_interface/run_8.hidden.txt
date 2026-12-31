@@ -1,0 +1,36 @@
+..FF.F
+======================================================================
+FAIL: test_sorts_by_date (hidden_test_portfolio.HiddenPortfolio.test_sorts_by_date)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/agent_eval/suite_medium_20261228_165144/portfolio_interface/run_8/hidden_test_portfolio.py", line 18, in test_sorts_by_date
+    self.assertEqual(prices["CCC"], [("2024-03-01", 20.0), ("2024-03-03", 25.0), ("2024-03-05", 30.0)])
+AssertionError: Lists differ: [('2024-03-05', 30.0), ('2024-03-01', 20.0), ('2024-03-03', 25.0)] != [('2024-03-01', 20.0), ('2024-03-03', 25.0), ('2024-03-05', 30.0)]
+
+First differing element 0:
+('2024-03-05', 30.0)
+('2024-03-01', 20.0)
+
+- [('2024-03-05', 30.0), ('2024-03-01', 20.0), ('2024-03-03', 25.0)]
++ [('2024-03-01', 20.0), ('2024-03-03', 25.0), ('2024-03-05', 30.0)]
+
+======================================================================
+FAIL: test_summary_total_return_unsorted (hidden_test_portfolio.HiddenPortfolio.test_summary_total_return_unsorted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/agent_eval/suite_medium_20261228_165144/portfolio_interface/run_8/hidden_test_portfolio.py", line 41, in test_summary_total_return_unsorted
+    self.assertAlmostEqual(rep["CCC"]["total_return"], 0.5)
+AssertionError: -0.16666666666666674 != 0.5 within 7 places (0.6666666666666667 difference)
+
+======================================================================
+FAIL: test_unsorted_returns (hidden_test_portfolio.HiddenPortfolio.test_unsorted_returns)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/agent_eval/suite_medium_20261228_165144/portfolio_interface/run_8/hidden_test_portfolio.py", line 28, in test_unsorted_returns
+    self.assertAlmostEqual(rets[0], 0.25)
+AssertionError: -0.33333333333333337 != 0.25 within 7 places (0.5833333333333334 difference)
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=3)

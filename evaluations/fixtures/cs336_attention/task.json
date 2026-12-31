@@ -1,0 +1,4 @@
+{
+  "style": "cs336",
+  "prompt": "attention.py implements softmax and single-head causal scaled dot-product attention in pure Python, but the tests fail. Run them with `python3 -m unittest`, find every bug so the code matches its docstrings, fix them, and rerun the tests. Do not modify the test files."
+}

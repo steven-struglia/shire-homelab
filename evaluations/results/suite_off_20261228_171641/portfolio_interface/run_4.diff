@@ -1,0 +1,55 @@
+diff -ru /home/lab/projects/homelab/evaluations/fixtures/portfolio_interface/work/portfolio/data.py /tmp/agent_eval/suite_off_20261228_171641/portfolio_interface/run_4/portfolio/data.py
+--- /home/lab/projects/homelab/evaluations/fixtures/portfolio_interface/work/portfolio/data.py	2026-12-28 16:46:28.046698359 -0700
++++ /tmp/agent_eval/suite_off_20261228_171641/portfolio_interface/run_4/portfolio/data.py	2026-12-28 17:27:42.520491396 -0700
+@@ -2,12 +2,16 @@
+ 
+ 
+ def load_prices(rows):
+-    """Parse 'date,ticker,price' rows (no header) into (date, ticker, price) tuples, in input order.
++    """Parse 'date,ticker,price' rows (no header) into {ticker: [(date, price), ...]}.
+ 
+     Dates are ISO strings (YYYY-MM-DD), so string order is date order. Prices are floats.
++    Returns a dict mapping each ticker to a list of (date, price) tuples sorted by date.
+     """
+-    out = []
++    data = {}
+     for row in rows:
+         date, ticker, price = row.strip().split(",")
+-        out.append((date, ticker, float(price)))
+-    return out
++        if ticker not in data:
++            data[ticker] = []
++        data[ticker].append((date, float(price)))
++    # Sort each ticker's prices by date
++    return {ticker: sorted(prices) for ticker, prices in data.items()}
+diff -ru /home/lab/projects/homelab/evaluations/fixtures/portfolio_interface/work/portfolio/report.py /tmp/agent_eval/suite_off_20261228_171641/portfolio_interface/run_4/portfolio/report.py
+--- /home/lab/projects/homelab/evaluations/fixtures/portfolio_interface/work/portfolio/report.py	2026-12-28 16:46:28.046698359 -0700
++++ /tmp/agent_eval/suite_off_20261228_171641/portfolio_interface/run_4/portfolio/report.py	2026-12-28 17:27:50.170491450 -0700
+@@ -4,10 +4,10 @@
+ 
+ def summary(prices):
+     """Return {ticker: {"n": number of prices, "last": latest price, "total_return": last / first - 1}}."""
+-    tickers = sorted({t for _, t, _ in prices})
++    tickers = sorted(prices.keys())
+     report = {}
+     for ticker in tickers:
+-        series = sorted((d, p) for d, t, p in prices if t == ticker)
++        series = prices[ticker]
+         rets = simple_returns(prices, ticker)
+         total = 1.0
+         for r in rets:
+diff -ru /home/lab/projects/homelab/evaluations/fixtures/portfolio_interface/work/portfolio/returns.py /tmp/agent_eval/suite_off_20261228_171641/portfolio_interface/run_4/portfolio/returns.py
+--- /home/lab/projects/homelab/evaluations/fixtures/portfolio_interface/work/portfolio/returns.py	2026-12-28 16:46:28.046698359 -0700
++++ /tmp/agent_eval/suite_off_20261228_171641/portfolio_interface/run_4/portfolio/returns.py	2026-12-28 17:27:47.812491449 -0700
+@@ -2,6 +2,9 @@
+ 
+ 
+ def simple_returns(prices, ticker):
+-    """Simple period returns p[t] / p[t-1] - 1 for one ticker, in date order."""
+-    series = sorted((d, p) for d, t, p in prices if t == ticker)
++    """Simple period returns p[t] / p[t-1] - 1 for one ticker, in date order.
++    
++    prices: dict mapping ticker to list of (date, price) tuples
++    """
++    series = prices[ticker]
+     return [b[1] / a[1] - 1 for a, b in zip(series, series[1:])]

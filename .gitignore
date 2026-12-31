@@ -1,0 +1,30 @@
+# Model weights and large artifacts (canonical store lives outside the repo)
+*.gguf
+*.safetensors
+*.bin
+/models/
+
+# Build outputs and upstream checkouts
+build/
+third_party/
+*.o
+*.out
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Raw benchmark JSONL is small and committed as evidence; large free-form logs are not
+*.log
+
+# Pi project-local package installs
+.pi/npm/
+
+# Market data — regenerable via quant-moe/scripts/download_market_data.py
+quant-moe/data/market_data/
+quant-moe/data/cache/
+quant-moe/cache_variants.done
+
+# Local Orca drops / large PDFs
+.orca/
