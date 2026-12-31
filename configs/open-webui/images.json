@@ -1,0 +1,58 @@
+{
+  "enable_image_generation": true,
+  "enable_image_prompt_generation": true,
+  "enable_image_edit": false,
+  "default_model": "homelab-comfyui:flux1-schnell-fp8.safetensors",
+  "edit_default_model": "",
+  "connections": [
+    {
+      "id": "homelab-comfyui",
+      "name": "ComfyUI",
+      "type": "comfyui",
+      "url": "http://127.0.0.1:8188",
+      "key": "",
+      "config": {
+        "enable": true,
+        "capabilities": {
+          "image_generation": true,
+          "image_edit": false
+        },
+        "model_ids": [
+          "flux1-schnell-fp8.safetensors"
+        ],
+        "access_grants": [
+          {
+            "principal_type": "user",
+            "principal_id": "*",
+            "permission": "read"
+          }
+        ],
+        "auth_type": "none",
+        "headers": {},
+        "size": "1024x1024",
+        "edit_size": "",
+        "steps": 4,
+        "api_version": "",
+        "params": {},
+        "endpoint_method": "",
+        "workflow_file": "configs/comfyui/flux1_schnell_api.json",
+        "nodes": [
+          { "type": "prompt", "key": "text", "node_ids": ["6"] },
+          { "type": "model", "key": "ckpt_name", "node_ids": ["4"] },
+          { "type": "width", "key": "width", "node_ids": ["5"] },
+          { "type": "height", "key": "height", "node_ids": ["5"] },
+          { "type": "steps", "key": "steps", "node_ids": ["3"] },
+          { "type": "seed", "key": "seed", "node_ids": ["3"] }
+        ],
+        "edit_workflow": "",
+        "edit_nodes": [
+          { "type": "image", "key": "image", "node_ids": [] },
+          { "type": "prompt", "key": "prompt", "node_ids": [] },
+          { "type": "model", "key": "unet_name", "node_ids": [] },
+          { "type": "width", "key": "width", "node_ids": [] },
+          { "type": "height", "key": "height", "node_ids": [] }
+        ]
+      }
+    }
+  ]
+}

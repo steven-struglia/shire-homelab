@@ -115,7 +115,7 @@ This gives a single `https://<mac-studio>.<tailnet>.ts.net` URL that works ident
 
 Once the Mac Studio takes over all LLM serving, point Open WebUI and Manny's creative tools at the RTX 4080 over Tailscale for workloads where CUDA Tensor Cores and OptiX RT Cores shine:
 
-- **Image generation (ComfyUI + Flux/SDXL):** Run ComfyUI on the RTX 4080 (`:8188` over Tailscale) and uncomment `ENABLE_IMAGE_GENERATION="true"`, `IMAGE_GENERATION_ENGINE="comfyui"`, and `COMFYUI_BASE_URL="http://<rtx4080-ts-ip>:8188"` in `~/.config/homelab/open-webui.env` so Manny can generate thumbnails and creative assets directly inside Open WebUI.
+- **Image generation (ComfyUI + Flux/SDXL):** Run ComfyUI on the RTX 4080 (`:8188` over Tailscale) and sync Open WebUI's declarative image connection (`configs/open-webui/images.json` + `configs/comfyui/flux1_schnell_api.json`) with `./scripts/open-webui/sync_open_webui_images.py --comfyui-url http://<rtx4080-ts-ip>:8188` so Manny can generate thumbnails and creative assets directly inside Open WebUI.
 - **Blender Cycles GPU rendering (OptiX):** Run **Flamenco** (Blender Studio's open-source render manager) with the RTX 4080 as an OptiX worker so Manny can model on his MacBook and offload ray-traced Cycles renders to the 4080 over Tailscale.
 - **Fast audio transcription (CUDA `faster-whisper`):** Run an OpenAI-compatible Whisper endpoint on the 4080 (`:8002/v1`) and uncomment `AUDIO_STT_*` in `~/.config/homelab/open-webui.env` for fast voice-memo and Reels transcription.
 - **ML / CUDA research:** Leaves the 4080 completely free for PyTorch/LoRA/kernel work without ever interrupting Manny's chat sessions on the Mac Studio.
@@ -128,8 +128,10 @@ Once the Mac Studio takes over all LLM serving, point Open WebUI and Manny's cre
 |---|---|
 | `configs/open-webui/backends.env` | `~/.config/homelab/open-webui.env` |
 | `configs/open-webui/assistants.json` | `~/.config/homelab/open-webui-secret` |
-| `scripts/open-webui/install_open_webui.sh` | `~/.local/share/homelab-open-webui/venv/` |
-| `scripts/open-webui/start_open_webui.sh` | `~/.local/share/homelab-open-webui/data/` |
+| `configs/open-webui/images.json` | `~/.local/share/homelab-open-webui/venv/` |
+| `scripts/open-webui/install_open_webui.sh` | `~/.local/share/homelab-open-webui/data/` |
+| `scripts/open-webui/start_open_webui.sh` | |
 | `scripts/open-webui/sync_open_webui_assistants.py` | |
+| `scripts/open-webui/sync_open_webui_images.py` | |
 | `scripts/inference/` | |
 | `benchmarks/eval_tool_calling.py` | |

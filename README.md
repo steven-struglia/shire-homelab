@@ -95,9 +95,10 @@ Runs in isolated `uv` virtualenvs outside Git (`~/.local/share/homelab-open-webu
 ./scripts/open-webui/start_open_terminal.sh         # http://127.0.0.1:8001 (antigravity/* only)
 ./scripts/open-webui/start_open_webui.sh            # http://127.0.0.1:8080 (CPU embeddings, 0 VRAM)
 
-# Sync declarative assistants & UI filters into Open WebUI
+# Sync declarative assistants, UI filters, & ComfyUI image connection into Open WebUI
 ./scripts/open-webui/sync_open_webui_assistants.py  # configs/open-webui/assistants.json
 ./scripts/open-webui/sync_open_webui_functions.py   # configs/open-webui/functions/*.py
+./scripts/open-webui/sync_open_webui_images.py      # configs/open-webui/images.json (Flux.1-schnell)
 ```
 
 ### 4. Media & Diffusion Accelerator (RTX 4080 — ComfyUI + Whisper STT)
