@@ -9,12 +9,18 @@ base="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/$revision/UD-IQ2
 name=Qwen4-35B-A3B-UD-IQ2_XXS
 
 # systemd user services don't inherit the interactive WSL GPU tools path.
+# AMD hosts have no nvidia-smi: skip the guard (rocm-smi's output format
+# varies across ROCm releases, so don't guess it).
 nvidia_smi=nvidia-smi
 if [[ -x /usr/lib/wsl/lib/nvidia-smi ]]; then
   nvidia_smi=/usr/lib/wsl/lib/nvidia-smi
 fi
 
 check_vram() {
+  if ! "$nvidia_smi" >/dev/null 2>&1; then
+    printf '[warn] No NVIDIA VRAM probe on this host; starting without the free-VRAM guard.\n'
+    return 0
+  fi
   local free_mib
   free_mib=$("$nvidia_smi" --query-gpu=memory.free --format=csv,noheader,nounits)
   if (( free_mib < 13824 )); then

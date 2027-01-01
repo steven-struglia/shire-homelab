@@ -147,7 +147,8 @@ curl -s http://127.0.0.1:9932/v1/chat/completions -H 'Content-Type: application/
 Notes for re-runs and variants:
 - `scripts/setup.sh` is fully idempotent; `--no-up` installs without launching.
 - `SKIP_COMFYUI=1` skips the ~5 GB ComfyUI/PyTorch install (required on AMD — the ComfyUI installer pins CUDA PyTorch; on NVIDIA it's optional).
-- On AMD (e.g. RX 7900 XT): `setup_host.sh` installs the ROCm userland instead of CUDA (on WSL2 you need the Windows-side AMD Adrenalin driver first), and `setup.sh` builds llama.cpp with `GGML_HIP` for the detected `gfx` target. Decode speed should be comparable to the 4080 reference (Qwen4-35B-A3B is memory-bandwidth-bound), though prefill is typically slower on ROCm.
+- On AMD (e.g. RX 7900 XT): `setup_host.sh` installs the ROCm userland instead of CUDA, and `setup.sh` builds llama.cpp with `GGML_HIP` for the detected `gfx` target. Decode speed should be comparable to the 4080 reference (Qwen4-35B-A3B is memory-bandwidth-bound), though prefill is typically slower on ROCm.
+- Native Linux needs nothing beyond `setup_host.sh` (the in-kernel `amdgpu` driver provides `/dev/kfd`). On WSL2, install the Windows-side AMD Adrenalin driver first so `/dev/kfd` exists inside the distro.
 
 ### Day-to-day operation
 

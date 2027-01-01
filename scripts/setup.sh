@@ -46,7 +46,7 @@ if "$nvidia_smi" >/dev/null 2>&1; then
 elif [[ -e /dev/kfd ]] && command -v rocminfo >/dev/null 2>&1; then
   GPU_KIND=amd
 else
-  fail "No usable GPU detected (no nvidia-smi, no ROCm). Run setup_host.sh, or install the AMD/NVIDIA WSL2 driver first."
+  fail "No usable GPU detected (no nvidia-smi, no /dev/kfd). Run setup_host.sh first. On WSL2, install the Windows-side AMD/NVIDIA driver before booting into the distro."
 fi
 log "GPU backend: $GPU_KIND"
 

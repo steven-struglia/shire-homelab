@@ -110,9 +110,10 @@ if [[ "$GPU_KIND" == "nvidia" ]]; then
     fi
   fi
 elif [[ "$GPU_KIND" == "amd" ]]; then
-  # ROCm on WSL2: the Windows-side AMD driver provides /dev/kfd + /dev/dri;
-  # inside WSL we only need the userland (rocBLAS, hipify, hipcc) from AMD's
-  # repo. `amdgpu-install --usecase=rocm` installs exactly that, no driver.
+  # On native Linux the in-kernel amdgpu driver provides /dev/kfd + /dev/dri
+  # and we only need the userland (rocBLAS, hipify, hipcc) from AMD's repo.
+  # `amdgpu-install --usecase=rocm` installs exactly that, no driver.
+  # (On WSL2 the Windows-side AMD Adrenalin driver provides /dev/kfd instead.)
   if [[ -x /opt/rocm/bin/hipcc ]]; then
     log "ROCm already installed at /opt/rocm ($(/opt/rocm/bin/hipcc --version | tail -1))"
   elif [[ "$RUN_AS" == "root" ]]; then
