@@ -22,10 +22,14 @@ import re
 from dataclasses import dataclass, asdict
 from typing import Optional, List, Dict, Any
 from datetime import datetime
+import sys
 
 # API Configuration
 API_BASE = "http://127.0.0.1:9931"
-API_KEY = os.environ.get("LLAMA_API_KEY", "d6331108a842be706cba2d796e7c9ed2a005f54e7e63889a")
+API_KEY = os.environ.get("LLAMA_API_KEY", "")
+if not API_KEY:
+    sys.exit("LLAMA_API_KEY is not set. Export your llama.cpp router key "
+             "(e.g. ~/.config/homelab/llama-api-key) before running.")
 
 @dataclass
 class BenchmarkConfig:

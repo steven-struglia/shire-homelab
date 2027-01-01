@@ -19,6 +19,8 @@ REPO = Path(__file__).resolve().parent.parent
 SRC_MCP = REPO / "configs" / "antigravity" / "mcp_config.json"
 SRC_SKILLS = REPO / "configs" / "antigravity" / "skills"
 SRC_RULES = REPO / "configs" / "antigravity" / "GEMINI.md"
+SRC_HOOKS_JSON = REPO / "configs" / "antigravity" / "hooks.json"
+SRC_HOOKS_DIR = REPO / "configs" / "antigravity" / "hooks"
 
 
 def sync_mcp(dest_dir: Path, dry_run: bool) -> None:
@@ -78,6 +80,39 @@ def sync_rules(dest_dir: Path, dry_run: bool) -> None:
     print(f"OK   antigravity rules  -> {dest_file}")
 
 
+def sync_hooks(dest_dir: Path, dry_run: bool) -> None:
+    if SRC_HOOKS_DIR.exists():
+        dest_hooks = dest_dir / "hooks"
+        for src_file in sorted(p for p in SRC_HOOKS_DIR.iterdir() if p.is_file()):
+            target = dest_hooks / src_file.name
+            if dry_run:
+                print(f"[dry-run] Would copy hook {src_file} -> {target}")
+                continue
+            dest_hooks.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src_file, target)
+            if src_file.suffix in (".py", ".sh"):
+                os.chmod(target, 0o755)
+        print(f"OK   antigravity hooks  -> {dest_hooks}")
+
+    if SRC_HOOKS_JSON.exists():
+        desired = json.loads(SRC_HOOKS_JSON.read_text(encoding="utf-8"))
+        dest_file = dest_dir / "hooks.json"
+        existing: dict = {}
+        if dest_file.exists():
+            raw = dest_file.read_text(encoding="utf-8").strip()
+            if raw:
+                existing = json.loads(raw)
+        merged = {**existing, **desired}
+        if dry_run:
+            print(f"[dry-run] Would write {dest_file}:")
+            print(json.dumps(merged, indent=2))
+            return
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest_file.write_text(json.dumps(merged, indent=2) + "\n", encoding="utf-8")
+        os.chmod(dest_file, 0o600)
+        print(f"OK   antigravity hooks.json -> {dest_file}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config-dir", default=os.environ.get("ANTIGRAVITY_CONFIG_DIR", str(Path.home() / ".gemini" / "config")))
@@ -88,6 +123,7 @@ def main() -> int:
     sync_mcp(dest_dir, args.dry_run)
     sync_skills(dest_dir, args.dry_run)
     sync_rules(dest_dir, args.dry_run)
+    sync_hooks(dest_dir, args.dry_run)
     return 0
 
 
