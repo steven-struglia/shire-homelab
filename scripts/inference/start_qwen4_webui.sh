@@ -18,6 +18,16 @@ if [[ -x /usr/lib/wsl/lib/nvidia-smi ]]; then
   nvidia_smi=/usr/lib/wsl/lib/nvidia-smi
 fi
 
+# Free-VRAM probe: NVIDIA via nvidia-smi; AMD/other hosts skip the guard
+# (rocm-smi's output format varies across ROCm releases, so don't guess it).
+free_vram_mib() {
+  if "$nvidia_smi" >/dev/null 2>&1; then
+    "$nvidia_smi" --query-gpu=memory.free --format=csv,noheader,nounits
+  else
+    echo ""
+  fi
+}
+
 [[ -x "$server" ]] || { echo "llama-server not found: $server" >&2; exit 1; }
 [[ -f "$model" ]] || {
   echo "Model not found: $model" >&2
@@ -30,13 +40,17 @@ if curl -fsS --max-time 2 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then
   exit 1
 fi
 
-free_mib=$("$nvidia_smi" --query-gpu=memory.free --format=csv,noheader,nounits)
-if (( free_mib < MIN_VRAM_MIB )); then
-  echo "Only ${free_mib} MiB VRAM free; need at least ${MIN_VRAM_MIB} MiB for ctx=${CTX_SIZE}." >&2
-  exit 1
+free_mib=$(free_vram_mib)
+if [[ -n "$free_mib" ]]; then
+  if (( free_mib < MIN_VRAM_MIB )); then
+    echo "Only ${free_mib} MiB VRAM free; need at least ${MIN_VRAM_MIB} MiB for ctx=${CTX_SIZE}." >&2
+    exit 1
+  fi
+else
+  echo "[warn] No VRAM probe available for this GPU; starting without the free-VRAM guard."
 fi
 
-echo "Starting Qwen4 (ctx=${CTX_SIZE}, kv=${KV_TYPE}, free VRAM=${free_mib} MiB) on http://127.0.0.1:${PORT} (Ctrl+C to stop)"
+echo "Starting Qwen4 (ctx=${CTX_SIZE}, kv=${KV_TYPE}, free VRAM=${free_mib:-unknown} MiB) on http://127.0.0.1:${PORT} (Ctrl+C to stop)"
 exec "$server" --model "$model" --alias qwen4-local \
   --host 127.0.0.1 --port "$PORT" --ctx-size "$CTX_SIZE" --parallel 1 \
   --n-gpu-layers all --fit off --flash-attn on --jinja \

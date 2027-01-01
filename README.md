@@ -120,6 +120,37 @@ Additional experiment runners and statistical analysis scripts live in `benchmar
 
 ## Quick Start
 
+### Fresh machine (one command)
+
+Works on both NVIDIA and AMD GPUs — the backend is auto-detected.
+
+```bash
+sudo -E ./scripts/setup_host.sh   # one-time: apt deps, GPU toolkit (CUDA 12.8 or ROCm), uv
+./scripts/setup.sh                # builds llama.cpp, downloads Qwen4, installs venvs, then launches the stack
+```
+
+**What the model download does:** `setup.sh` fetches Qwen4-35B-A3B (UD-IQ2_XXS quant, the same pinned Hugging Face revision as the reference node) — two GGUF shards, ~23 GB total — into `~/models/unsloth/Qwen4-35B-A3B-GGUF/`, verifying each shard against a pinned sha256 and resuming interrupted downloads. Re-runs skip it if the checksums already pass.
+
+**Verify everything is up:**
+
+```bash
+./scripts/shire.sh status   # per-service port / health / PID table
+```
+
+Every service should show `ok`. Then open http://127.0.0.1:8080 (Open WebUI) and create an account — the first account becomes Admin. A quick end-to-end check that the model actually answers:
+
+```bash
+curl -s http://127.0.0.1:9932/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model":"qwen4-local","messages":[{"role":"user","content":"Say hello in one word."}]}'
+```
+
+Notes for re-runs and variants:
+- `scripts/setup.sh` is fully idempotent; `--no-up` installs without launching.
+- `SKIP_COMFYUI=1` skips the ~5 GB ComfyUI/PyTorch install (required on AMD — the ComfyUI installer pins CUDA PyTorch; on NVIDIA it's optional).
+- On AMD (e.g. RX 7900 XT): `setup_host.sh` installs the ROCm userland instead of CUDA (on WSL2 you need the Windows-side AMD Adrenalin driver first), and `setup.sh` builds llama.cpp with `GGML_HIP` for the detected `gfx` target. Decode speed should be comparable to the 4080 reference (Qwen4-35B-A3B is memory-bandwidth-bound), though prefill is typically slower on ROCm.
+
+### Day-to-day operation
+
 ```bash
 # First-time OS-aware setup (installs Open WebUI, Open Terminal, Whisper, tools, & ComfyUI on Linux)
 ./scripts/shire.sh bootstrap
