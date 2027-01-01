@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Shire one-command setup + launch for a fresh machine.
 #
-# Prereqs: run `sudo -E ./scripts/setup_host.sh` first (installs apt/CUDA/uv).
+# Prereqs: run `sudo ./scripts/setup_host.sh` first (installs apt deps, GPU toolkit, uv, Python 3.12).
 #
 #   ./scripts/setup.sh            # install everything, then start the LLM profile
 #   ./scripts/setup.sh --no-up    # install only; start later with ./scripts/shire.sh up llm
@@ -10,7 +10,7 @@
 #   1. Builds llama.cpp at ~/src/llama.cpp, pinned to the same release as the
 #      reference node (v1.2.0). GPU backend is auto-detected:
 #        NVIDIA -> GGML_CUDA build, sm architecture auto-detected (4080=89, 5090=120)
-#        AMD    -> GGML_HIP build (ROCm), GPU target auto-detected (7900 XT = gfx1030)
+#        AMD    -> GGML_HIP build (ROCm), GPU target auto-detected (7900 XT/XTX = gfx1100)
 #   2. Downloads Qwen4-35B-A3B (UD-IQ2_XXS, both shards, sha256-verified) into
 #      ~/models/unsloth/Qwen4-35B-A3B-GGUF/ (~24 GB).
 #   3. Installs all Python venvs via the existing bootstrap (Open WebUI, Open
@@ -31,23 +31,30 @@ fail() { printf '[setup] ERROR: %s\n' "$*" >&2; exit 1; }
 # ---------------------------------------------------------------------------
 # 0. Sanity checks
 # ---------------------------------------------------------------------------
-command -v uv >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/uv" ]] || \
-  fail "uv missing. Run: sudo -E ./scripts/setup_host.sh"
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="/usr/local/bin:$HOME/.local/bin:$PATH"
+# shellcheck source=lib/os_and_user.sh
+source "$REPO/scripts/lib/os_and_user.sh"
+# shellcheck source=lib/cuda_helpers.sh
+source "$REPO/scripts/lib/cuda_helpers.sh"
+# shellcheck source=lib/rocm_helpers.sh
+source "$REPO/scripts/lib/rocm_helpers.sh"
+# shellcheck source=gateway/gateway_python.sh
+source "$REPO/scripts/gateway/gateway_python.sh"
 
-python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3,12) else 1)' 2>/dev/null || \
-  fail "Python >= 3.12 required (gateway uses stdlib tomllib). Run setup_host.sh."
+UV_BIN="$(shire_find_uv "$HOME" || true)"
+[[ -n "$UV_BIN" ]] || fail "uv missing. Run: sudo ./scripts/setup_host.sh"
 
-# GPU backend detection (same order as setup_host.sh)
-nvidia_smi=nvidia-smi
-[[ -x /usr/lib/wsl/lib/nvidia-smi ]] && nvidia_smi=/usr/lib/wsl/lib/nvidia-smi
-if "$nvidia_smi" >/dev/null 2>&1; then
-  GPU_KIND=nvidia
-elif [[ -e /dev/kfd ]] && command -v rocminfo >/dev/null 2>&1; then
-  GPU_KIND=amd
-else
-  fail "No usable GPU detected (no nvidia-smi, no /dev/kfd). Run setup_host.sh first. On WSL2, install the Windows-side AMD/NVIDIA driver before booting into the distro."
+if ! "$UV_BIN" python find --managed-python 3.12 >/dev/null 2>&1; then
+  log "Installing uv-managed Python 3.12..."
+  "$UV_BIN" python install 3.12
 fi
+GATEWAY_PY="$(gateway_python || true)"
+[[ -n "$GATEWAY_PY" ]] || fail "Python 3.12+ required. Run: sudo ./scripts/setup_host.sh"
+export SHIRE_GATEWAY_PYTHON="$GATEWAY_PY"
+log "Gateway Python: $GATEWAY_PY"
+
+GPU_KIND="$(shire_detect_gpu_backend)"
+[[ "$GPU_KIND" != "none" ]] || fail "No usable GPU detected (no nvidia-smi, no /dev/kfd). Run: sudo ./scripts/setup_host.sh"
 log "GPU backend: $GPU_KIND"
 
 # ---------------------------------------------------------------------------
@@ -57,10 +64,15 @@ LLAMA_SRC="${LLAMA_SRC:-$HOME/src/llama.cpp}"
 LLAMA_REF="${LLAMA_REF:-v1.2.0}"          # same release as the reference node
 
 if [[ "$GPU_KIND" == "nvidia" ]]; then
-  CUDA_HOME="${CUDA_HOME:-$(ls -d /usr/local/cuda-12.* 2>/dev/null | sort | tail -1)}"
-  [[ -d "$CUDA_HOME" ]] || fail "No CUDA toolkit found. Run setup_host.sh first."
+  CUDA_HOME="$(shire_find_cuda_home || true)"
+  [[ -n "$CUDA_HOME" ]] || fail "No CUDA toolkit found. Run: sudo ./scripts/setup_host.sh"
+  log "Using CUDA toolkit: $CUDA_HOME"
 else
-  [[ -x /opt/rocm/bin/hipcc ]] || fail "ROCm not at /opt/rocm. Run setup_host.sh first."
+  ROCM_HOME="$(shire_find_rocm_home || true)"
+  [[ -n "$ROCM_HOME" ]] || fail "ROCm not found under /opt/rocm. Run: sudo ./scripts/setup_host.sh"
+  HIP_COMPILER="$(shire_find_hip_compiler "$ROCM_HOME" || true)"
+  [[ -n "$HIP_COMPILER" ]] || fail "No HIP compiler found in $ROCM_HOME. Re-run: sudo ./scripts/setup_host.sh"
+  log "Using ROCm: $ROCM_HOME (compiler: $HIP_COMPILER)"
 fi
 
 if [[ ! -x "$LLAMA_SRC/build/bin/llama-server" ]]; then
@@ -73,15 +85,11 @@ if [[ ! -x "$LLAMA_SRC/build/bin/llama-server" ]]; then
 
   if [[ "$GPU_KIND" == "nvidia" ]]; then
     # Detect compute capability -> CMAKE_CUDA_ARCHITECTURES (4080=89, 5090=120, ...)
-    cap=$("$nvidia_smi" --query-gpu=compute_cap --format=csv,noheader | head -1 | tr -d '.')
-    case "$cap" in
-      8.9)  ARCH=89 ;;
-      9.0)  ARCH=90 ;;
-      12.0) ARCH=120 ;;
-      *)  log "Unrecognized compute capability '$cap'; building for native GPU."
-          ARCH="native" ;;
-    esac
-    log "GPU compute capability $cap -> CMAKE_CUDA_ARCHITECTURES=$ARCH"
+    nvidia_smi=nvidia-smi
+    [[ -x /usr/lib/wsl/lib/nvidia-smi ]] && nvidia_smi=/usr/lib/wsl/lib/nvidia-smi
+    cap=$("$nvidia_smi" --query-gpu=compute_cap --format=csv,noheader | head -1)
+    ARCH="$(shire_parse_cuda_arch "$cap")"
+    log "GPU compute capability '${cap}' -> CMAKE_CUDA_ARCHITECTURES=$ARCH"
 
     cmake -S "$LLAMA_SRC" -B "$LLAMA_SRC/build" \
       -DCMAKE_BUILD_TYPE=Release \
@@ -92,19 +100,20 @@ if [[ ! -x "$LLAMA_SRC/build/bin/llama-server" ]]; then
       -DLLAMA_BUILD_TESTS=OFF \
       -DLLAMA_BUILD_EXAMPLES=OFF
   else
-    # AMD/ROCm: pick the GPU target from rocminfo so community-supported parts
-    # (gfx1030 = RX 7900 XT/XTX) get kernels compiled for the exact GPU.
-    gpu=$(rocminfo 2>/dev/null | grep -o 'gfx[0-9]\+' | head -1 || true)
-    [[ -n "$gpu" ]] || gpu=gfx1030
+    # AMD/ROCm: detect GPU ISA target (e.g. gfx1100 for RX 7900 XT/XTX).
+    gpu="$(shire_detect_rocm_gfx_target "$ROCM_HOME")"
     log "ROCm GPU target: $gpu (GPU_TARGETS)"
 
-    export ROCM_HOME=/opt/rocm
-    export PATH="/opt/rocm/bin:$PATH"
+    export ROCM_HOME
+    export ROCM_PATH="$ROCM_HOME"
+    export HIP_PATH="$ROCM_HOME"
+    export PATH="$ROCM_HOME/bin:$ROCM_HOME/lib/llvm/bin:$PATH"
     cmake -S "$LLAMA_SRC" -B "$LLAMA_SRC/build" \
       -DCMAKE_BUILD_TYPE=Release \
       -DGGML_HIP=ON \
       -DGPU_TARGETS="$gpu" \
-      -DCMAKE_HIP_COMPILER=/opt/rocm/bin/hipcc \
+      -DCMAKE_PREFIX_PATH="$ROCM_HOME" \
+      -DCMAKE_HIP_COMPILER="$HIP_COMPILER" \
       -DLLAMA_OPENSSL=OFF \
       -DLLAMA_BUILD_TESTS=OFF \
       -DLLAMA_BUILD_EXAMPLES=OFF

@@ -122,10 +122,10 @@ Additional experiment runners and statistical analysis scripts live in `benchmar
 
 ### Fresh machine (one command)
 
-Works on both NVIDIA and AMD GPUs — the backend is auto-detected.
+Works on Ubuntu 22.04 / 24.04 / 26.04 (native Linux or WSL2) and both NVIDIA and AMD GPUs — the distro repos and GPU backend are auto-detected. Python 3.12 is provisioned via `uv` rather than `apt`, so it works regardless of the distro's system Python (e.g. Ubuntu 26.04's Python 3.14) and requires no environment-preserving sudo flag (`sudo-rs`-safe).
 
 ```bash
-sudo -E ./scripts/setup_host.sh   # one-time: apt deps, GPU toolkit (CUDA 12.8 or ROCm), uv
+sudo ./scripts/setup_host.sh      # one-time: apt build deps, GPU toolkit (CUDA or ROCm), uv + Python 3.12
 ./scripts/setup.sh                # builds llama.cpp, downloads Qwen4, installs venvs, then launches the stack
 ```
 

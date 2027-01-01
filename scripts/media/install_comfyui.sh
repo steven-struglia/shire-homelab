@@ -10,6 +10,7 @@ VENV_DIR="$APP_HOME/venv"
 MODELS_DIR="${COMFYUI_MODELS_DIR:-$HOME/models/comfyui}"
 PY_VER="${COMFYUI_PYTHON:-3.12}"
 
+export PATH="/usr/local/bin:$HOME/.local/bin:$PATH"
 command -v uv >/dev/null 2>&1 || { echo "uv not found in PATH" >&2; exit 1; }
 command -v git >/dev/null 2>&1 || { echo "git not found in PATH" >&2; exit 1; }
 
@@ -25,7 +26,7 @@ fi
 
 if [[ ! -d "$VENV_DIR" ]]; then
   echo "Creating Python $PY_VER venv at $VENV_DIR..."
-  uv venv --python "$PY_VER" "$VENV_DIR"
+  uv venv --managed-python --python "$PY_VER" "$VENV_DIR"
 fi
 
 echo "Installing PyTorch (CUDA 12.6) + ComfyUI requirements..."

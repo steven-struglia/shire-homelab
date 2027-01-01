@@ -1,142 +1,115 @@
 #!/usr/bin/env bash
-# One-time host prerequisites for a fresh Shire node (Ubuntu 24.04+ / WSL2).
-# GPU backend is auto-detected:
-#   NVIDIA (nvidia-smi works)  -> CUDA 12.8 toolkit (pinned, sm_89+)
-#   AMD  (Radeon /dev/kfd)     -> ROCm 7.x userland (pinned, gfx1030 = 7900 XTX/XT)
-# Also installs system build deps (via apt) and `uv`. Everything else (Python
-# venvs, llama.cpp, model weights) is installed by setup.sh into $HOME, outside
-# the repo.
+# One-time host prerequisites for a fresh Shire node (Ubuntu 22.04/24.04/26.04, WSL2).
+# Distribution-independent: distro-neutral apt build deps (no version-pinned python),
+# system-wide uv (/usr/local/bin), uv-managed Python 3.12 for the invoking user,
+# and CUDA (NVIDIA) or ROCm (AMD) userland.
 #
-# Idempotent: re-running skips steps already satisfied.
-# Usage: sudo -E ./scripts/setup_host.sh          (normal run, prompts for apt password once)
-#        ./scripts/setup_host.sh --no-sudo        (dry check: report what would be installed)
+# Usage: sudo ./scripts/setup_host.sh
+#        sudo env KEY=VAL ./scripts/setup_host.sh   (safe on sudo-rs; no -E needed)
+#        ./scripts/setup_host.sh --no-sudo          (dry-check report; no changes)
 set -euo pipefail
 
-SUDO=""
-RUN_AS=root
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+export PATH="/usr/local/bin:/usr/sbin:/sbin:$PATH"
+
+# shellcheck source=lib/os_and_user.sh
+source "$REPO/scripts/lib/os_and_user.sh"
+# shellcheck source=lib/cuda_helpers.sh
+source "$REPO/scripts/lib/cuda_helpers.sh"
+# shellcheck source=lib/rocm_helpers.sh
+source "$REPO/scripts/lib/rocm_helpers.sh"
+# shellcheck source=lib/gpu_install.sh
+source "$REPO/scripts/lib/gpu_install.sh"
+
+DRY_RUN=0
 if [[ "${1:-}" == "--no-sudo" ]]; then
-  SUDO=""
-  RUN_AS="$(id -un)"
+  DRY_RUN=1
   echo "[check] Running in report mode (no changes will be made)."
+elif [[ "$(id -u)" -ne 0 ]]; then
+  echo "Run with sudo: sudo ./scripts/setup_host.sh (or --no-sudo for dry-check)." >&2
+  exit 1
 fi
 
-log() { printf '[host] %s\n' "$*"; }
+log()  { printf '[host] %s\n' "$*"; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-# --- GPU backend detection ---------------------------------------------------
-# ROCm on gfx1030 (RX 7900 XTX/XT) needs a small build-time flag; see setup.sh.
-ROCM_VERSION="${SHIRE_ROCM_VERSION:-7.2.4}"   # pinned ROCm line for the AMD repo
-# Verified 200 at repo.radeon.com (repo layout: /amdgpu-install/<ver>/ubuntu/noble/).
-# The package name carries AMD's vendor build number (70204 = build of 7.2.4);
-# it can't be derived from the version, so it's pinned alongside it.
-ROCM_INSTALL_PKG="${SHIRE_ROCM_INSTALL_PKG:-amdgpu-install_${ROCM_VERSION}.70204-1_all.deb}"
+shire_resolve_target_user
+log "Target user: $SHIRE_TARGET_USER (home: $SHIRE_TARGET_HOME)"
 
-# --- CUDA toolkit location (pinned for reproducibility) ----------------------
-# CUDA 12.8 added sm_120; 12.6 covers everything through Blackwell's first cut.
-# We pin 12.8 because the friend's GPU may be newer than sm_89. Override with
-# CUDA_HOME to point at an existing install.
-CUDA_HOME="${CUDA_HOME:-/usr/local/cuda-12.8}"
+run_as_target_user() {
+  if [[ "$(id -u)" -eq 0 && "$SHIRE_TARGET_USER" != "root" ]]; then
+    runuser -u "$SHIRE_TARGET_USER" -- env \
+      "HOME=$SHIRE_TARGET_HOME" \
+      "PATH=/usr/local/bin:$SHIRE_TARGET_HOME/.local/bin:/usr/bin:/bin" \
+      "$@"
+  else
+    "$@"
+  fi
+}
 
-# Package list is installed only when something is missing; apt is idempotent.
-need_pkgs=(build-essential cmake ninja-build git curl ca-certificates python3.12)
+# --- 1. Distribution-independent system build packages (no version-pinned Python) ---
+need_pkgs=(build-essential cmake ninja-build git curl ca-certificates)
 missing_pkgs=()
-for p in cc cmake ninja git curl; do
-  have "$p" || missing_pkgs+=("$p")
-done
-if python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3,12) else 1)' 2>/dev/null; then
-  :
-else
-  missing_pkgs+=("python>=3.12")
-fi
-
+for p in cc cmake ninja git curl; do have "$p" || missing_pkgs+=("$p"); done
+[[ -f /etc/ssl/certs/ca-certificates.crt ]] || missing_pkgs+=(ca-certificates)
 if (( ${#missing_pkgs[@]} > 0 )); then
-  log "Missing: ${missing_pkgs[*]}"
-  log "Installing apt prerequisites (this can take a few minutes)..."
-  if [[ "$RUN_AS" == "root" ]]; then
-    apt-get update
-    apt-get install -y "${need_pkgs[@]}"
-  else
-    echo "Run: sudo -E ./scripts/setup_host.sh"
-    exit 1
-  fi
+  log "Missing system tools: ${missing_pkgs[*]}"
+  (( DRY_RUN )) && { echo "Run: sudo ./scripts/setup_host.sh"; exit 1; }
+  apt-get update && apt-get install -y "${need_pkgs[@]}"
 else
-  log "System packages and Python >=3.12 already present."
+  log "System build packages already present."
 fi
 
-# --- uv (Python launcher used by all repo venvs) -----------------------------
-if have uv || [[ -x "$HOME/.local/bin/uv" ]]; then
-  log "uv already installed."
+# --- 2. uv (system-wide in /usr/local/bin so sudo-rs HOME/PATH stripping cannot hide it) ---
+UV_BIN="$(shire_find_uv "$SHIRE_TARGET_HOME" || true)"
+if [[ -n "$UV_BIN" ]]; then
+  log "uv already installed at $UV_BIN."
 else
-  log "Installing uv..."
-  if [[ "$RUN_AS" == "root" ]]; then
-    curl -LsSf https://astral.sh/uv/install.sh | sh
+  log "Installing uv into /usr/local/bin..."
+  (( DRY_RUN )) && { echo "Run: sudo ./scripts/setup_host.sh"; exit 1; }
+  curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
+  UV_BIN="/usr/local/bin/uv"
+fi
+
+# --- 3. uv-managed Python 3.12 (owned by invoking user, distro-independent) ---
+if [[ -x "$UV_BIN" ]]; then
+  managed_py="$(run_as_target_user "$UV_BIN" python find --managed-python 3.12 2>/dev/null || true)"
+  if [[ -n "$managed_py" ]]; then
+    log "uv-managed Python 3.12 already present ($managed_py)."
+  elif (( DRY_RUN )); then
+    log "uv-managed Python 3.12 not yet installed (would run: uv python install 3.12)."
   else
-    echo "Re-run with sudo -E, or install uv yourself: curl -LsSf https://astral.sh/uv/install.sh | sh"
-    exit 1
+    log "Installing uv-managed Python 3.12 for $SHIRE_TARGET_USER..."
+    run_as_target_user "$UV_BIN" python install 3.12
   fi
 fi
 
-# --- GPU backend: CUDA (NVIDIA) or ROCm (AMD) --------------------------------
-if [[ -x /usr/lib/wsl/lib/nvidia-smi ]] && /usr/lib/wsl/lib/nvidia-smi >/dev/null 2>&1; then
-  GPU_KIND=nvidia
-elif command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi >/dev/null 2>&1; then
-  GPU_KIND=nvidia
-elif [[ -e /dev/kfd ]] && [[ -d /sys/class/kfd ]] || command -v rocminfo >/dev/null 2>&1; then
-  GPU_KIND=amd
-else
-  GPU_KIND=none
-fi
+# --- 4. GPU backend: CUDA (NVIDIA) or ROCm (AMD) ---
+GPU_KIND="$(shire_detect_gpu_backend)"
 log "Detected GPU backend: $GPU_KIND"
 
 if [[ "$GPU_KIND" == "nvidia" ]]; then
-  if [[ -x "$CUDA_HOME/bin/nvcc" ]]; then
-    log "CUDA toolkit found at $CUDA_HOME ($("$CUDA_HOME/bin/nvcc" --version | tail -1))"
+  CUDA_FOUND="$(shire_find_cuda_home || true)"
+  if [[ -n "$CUDA_FOUND" ]]; then
+    log "CUDA toolkit found at $CUDA_FOUND ($("$CUDA_FOUND/bin/nvcc" --version | tail -1))"
+  elif (( DRY_RUN )); then
+    log "CUDA toolkit missing (would install from NVIDIA repo '$(shire_resolve_cuda_repo)')."
+    exit 1
   else
-    log "CUDA toolkit not at $CUDA_HOME; installing pinned cuda-toolkit-12-8 (~4 GB)..."
-    if [[ "$RUN_AS" == "root" ]]; then
-      # NVIDIA's official Ubuntu repo via the cuda-keyring package (their documented method).
-      # NVIDIA names the x86_64 repo dir "x86_64", not Debian's "amd64".
-      arch=$(dpkg --print-architecture)
-      [[ "$arch" == "amd64" ]] && arch=x86_64
-      curl -fsSL -o /tmp/cuda-keyring.deb \
-        "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/$arch/cuda-keyring_1.1-1_all.deb"
-      dpkg -i /tmp/cuda-keyring.deb
-      apt-get update
-      # cuda-toolkit-12-8 only (not the full cuda metapackage): nvcc + headers, no driver.
-      apt-get install -y cuda-toolkit-12-8
-    else
-      echo "Re-run with sudo -E ./scripts/setup_host.sh to install CUDA 12.8 toolkit."
-      exit 1
-    fi
+    shire_install_cuda_toolkit
   fi
 elif [[ "$GPU_KIND" == "amd" ]]; then
-  # On native Linux the in-kernel amdgpu driver provides /dev/kfd + /dev/dri
-  # and we only need the userland (rocBLAS, hipify, hipcc) from AMD's repo.
-  # `amdgpu-install --usecase=rocm` installs exactly that, no driver.
-  # (On WSL2 the Windows-side AMD Adrenalin driver provides /dev/kfd instead.)
-  if [[ -x /opt/rocm/bin/hipcc ]]; then
-    log "ROCm already installed at /opt/rocm ($(/opt/rocm/bin/hipcc --version | tail -1))"
-  elif [[ "$RUN_AS" == "root" ]]; then
-    log "Installing ROCm userland via amdgpu-install (~5 GB, AMD repo)..."
-    # amdgpu-install adds the repo + keyring itself; pin the ROCm line so the
-    # install is reproducible. Package name has the vendor's dotted build suffix
-    # (e.g. amdgpu-install_7.2.4.70204-1_all.deb); override via SHIRE_ROCM_INSTALL_PKG
-    # if AMD renames it.
-    curl -fsSL -o /tmp/amdgpu-install.deb \
-      "https://repo.radeon.com/amdgpu-install/${ROCM_VERSION}/ubuntu/noble/${ROCM_INSTALL_PKG}"
-    dpkg -i /tmp/amdgpu-install.deb
-    apt-get update
-    if ! amdgpu-install --usecase=rocm --no-dkms -y; then
-      echo "[host] amdgpu-install --usecase=rocm failed; falling back to the rocm-hip-sdk package" >&2
-      apt-get install -y rocm-hip-sdk
-    fi
-  else
-    echo "Re-run with sudo -E ./scripts/setup_host.sh to install ROCm userland."
+  (( DRY_RUN )) || shire_ensure_amd_groups "$SHIRE_TARGET_USER"
+  ROCM_FOUND="$(shire_find_rocm_home || true)"
+  if [[ -n "$ROCM_FOUND" ]]; then
+    log "ROCm already installed at $ROCM_FOUND."
+  elif (( DRY_RUN )); then
+    shire_resolve_rocm_install
+    log "ROCm missing (would install $SHIRE_ROCM_RESOLVED_VERSION/$SHIRE_ROCM_RESOLVED_CODENAME via $SHIRE_ROCM_INSTALL_MODE)."
     exit 1
+  else
+    shire_install_rocm_userland
   fi
-  # Note: gfx1030 (RX 7900 XTX/XT) support in ROCm is community-grade;
-  # setup.sh builds llama.cpp's ROCm kernels for the detected GPU itself
-  # (HCC_AMDGPU_TARGET), so prebuilt-library gaps are worked around there.
 else
   log "No NVIDIA/AMD GPU detected (GPU_KIND=none)."
   log "CPU-only llama.cpp is possible but will be slow; ask before relying on it."

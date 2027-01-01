@@ -8,13 +8,14 @@ VENV_DIR="$APP_HOME/venv"
 MODELS_DIR="${WHISPER_MODELS_DIR:-$HOME/models/whisper}"
 PY_VER="${WHISPER_PYTHON:-3.12}"
 
+export PATH="/usr/local/bin:$HOME/.local/bin:$PATH"
 command -v uv >/dev/null 2>&1 || { echo "uv not found in PATH" >&2; exit 1; }
 
 mkdir -p "$APP_HOME" "$MODELS_DIR"
 
 if [[ ! -d "$VENV_DIR" ]]; then
   echo "Creating Python $PY_VER venv at $VENV_DIR..."
-  uv venv --python "$PY_VER" "$VENV_DIR"
+  uv venv --managed-python --python "$PY_VER" "$VENV_DIR"
 fi
 
 UPGRADE=()
