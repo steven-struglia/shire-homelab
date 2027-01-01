@@ -106,7 +106,7 @@ def evaluate(payload: dict) -> dict:
         # 6. Deny with reason
         return {
             "decision": "deny",
-            "reason": "local-first-guard: homelab-workers is healthy. Delegate edits under ~/projects to execute_local_in_worktree (or delegate_local), review the diff, and apply with git apply. (Override: touch ~/.local/state/homelab/allow-frontier-edit)",
+            "reason": "local-first-guard: homelab-workers is healthy. Delegate edits under ~/projects to execute_local_in_worktree (or delegate_local), review the diff, and apply with git apply.",
         }
     except Exception:
         return {"decision": "allow"}

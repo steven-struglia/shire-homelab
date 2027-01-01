@@ -95,6 +95,8 @@ class TestLocalFirstGuard(unittest.TestCase):
                 result = evaluate(self._payload(tool, os.path.join(repo, "src.py")))
                 self.assertEqual(result["decision"], "deny", f"{tool} should be denied")
                 self.assertIn("execute_local_in_worktree", result.get("reason", ""))
+                self.assertNotIn("allow-frontier-edit", result.get("reason", ""))
+                self.assertNotIn("Override", result.get("reason", ""))
 
     def test_fails_open_on_circuit_open(self):
         repo = self._make_git_repo()
