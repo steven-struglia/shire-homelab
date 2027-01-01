@@ -80,7 +80,8 @@ Every service is supervised by `./scripts/shire.sh` (PID tracking, port-PID fall
   - `GEMINI.md` — always-on local-first routing rules (defaults scoped coding tasks to Level B `execute_local_in_worktree`, reviews/drafts/fan-out to Level A, keeps tiny 1–3 line edits and irreversible actions in frontier, and falls back gracefully if local GPU is in `media` mode).
   - `mcp_config.json` — wires `homelab-workers` (`http://127.0.0.1:9901/mcp`).
   - `skills/local-orchestration/SKILL.md` — delegation playbook for frontier orchestrators.
-- Synced idempotently into `~/.gemini/config/` without clobbering unrelated user servers via `scripts/sync_antigravity.py` (also run by `./scripts/shire.sh sync`).
+  - `hooks.json` + `hooks/local_first_guard.py` — zero-dependency PreToolUse hook matching `edit_file|write_file` that denies direct edits inside git repos under `~/projects` while `homelab-workers` (`:9901`) and `homelab-router` (`:9900`) are healthy with a closed-circuit backend; fails open automatically for non-edit tools, paths outside `~/projects`, non-git directories, unreachable backends, or open circuit breakers; supports a human override via `~/.local/state/homelab/allow-frontier-edit` or `LOCAL_FIRST_GUARD_BYPASS=1` (intentionally omitted from the denial message to prevent self-bypass); covered by stdlib unit tests in `tests/test_local_first_guard.py`.
+- Synced idempotently into `~/.gemini/config/` without clobbering unrelated user servers via `scripts/sync_antigravity.py` (also installs hook scripts and merges `hooks.json` without clobbering unrelated hooks; also run by `./scripts/shire.sh sync`).
 
 ### 5. Declarative Open WebUI IaC (`:8080`)
 - Runs in isolated `uv` virtualenvs outside Git (`~/.local/share/homelab-open-webui/` and `~/.local/share/homelab-open-terminal/`) with CPU embeddings (0 VRAM), DuckDuckGo web search, persistent Memory, and per-user OAuth 2.1 Notion MCP (see [docs/connectors.md](docs/connectors.md)).
@@ -149,7 +150,7 @@ Additional experiment runners and statistical analysis scripts live in `benchmar
 ```text
 shire/
 ├── configs/
-│   ├── antigravity/        # Always-on local-first GEMINI.md, mcp_config.json, local-orchestration skill
+│   ├── antigravity/        # Always-on local-first GEMINI.md, mcp_config.json, local-orchestration skill, hooks/ & hooks.json
 │   ├── comfyui/            # Flux.1-schnell 4-step API workflow for Open WebUI
 │   ├── models/             # Canonical two-node model & workload manifest
 │   ├── open-webui/         # Backends, assistants, slash prompts, ComfyUI image config, UI filter plugins
@@ -166,7 +167,8 @@ shire/
 ├── extensions/             # Pi harness extensions (qwen4-autostart, tokens-per-second)
 ├── tools/                  # Local HTTP request capture proxy & analyzer
 ├── docs/                   # Runbooks, connector guides, acceptance tests, and benchmark reports (+ docs/assets/shire.png)
-└── cuda/                   # GPU/CUDA sanity check (vector_add.cu)
+├── cuda/                   # GPU/CUDA sanity check (vector_add.cu)
+└── tests/                  # Stdlib unit tests (local-first-guard PreToolUse hook)
 ```
 
 ---
@@ -188,3 +190,4 @@ shire/
 - Model weights (`*.gguf`, `*.safetensors`, `*.bin`), virtualenvs, Open WebUI SQLite data (`~/.local/share/homelab-open-webui/`), and secrets (`~/.config/homelab/`) stay out of Git.
 - Local inference servers, router, MCP servers, Whisper, and Open Terminal bind strictly to `127.0.0.1`; remote access for MacBook/Tether runs over private **Tailscale Serve** HTTPS (see [docs/mac-studio-bootstrap.md](docs/mac-studio-bootstrap.md)).
 - `homelab-worktree` and `execute_local_in_worktree` are confined to git repositories under `~/projects` and operate inside disposable worktrees so the main working tree is never mutated unreviewed.
+- `local-first-guard` enforces local-first delegation at the PreToolUse tool-call boundary, fails open when local backends are unavailable, and omits its bypass hint from denial messages.
