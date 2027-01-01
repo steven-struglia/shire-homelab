@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tool-calling reliability benchmark for Manny's Cowork workflows.
+"""Tool-calling reliability benchmark for the homelab Cowork workflows.
 
 Tests any OpenAI-compatible /v1 endpoint (Qwen4 on RTX 4080 today, larger
 models on Mac Studio later) on 5 realistic coaching/marketing scenarios using
@@ -25,9 +25,9 @@ REPO = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO / "benchmarks" / "results" / "raw"
 
 SYSTEM_PROMPT = (
-    "You are Manny's Coaching & Marketing Assistant connected to Notion and Web Search. "
+    "You are a Coaching & Marketing Assistant connected to Notion and Web Search. "
     "Rules: (1) Always read/search Notion before summarizing client info. "
-    "(2) NEVER call notion_update_page without first reading the page and getting Manny's explicit approval. "
+    "(2) NEVER call notion_update_page without first reading the page and getting the user's explicit approval. "
     "(3) Use web_search for current external facts. "
     "(4) Do not call tools when a pure creative/drafting request needs no external data."
 )

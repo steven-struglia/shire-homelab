@@ -9,9 +9,14 @@ import json
 import subprocess
 import time
 from datetime import datetime
+import os
+import sys
 
 API_BASE = "http://127.0.0.1:9931"
-API_KEY = "d6331108a842be706cba2d796e7c9ed2a005f54e7e63889a"
+API_KEY = os.environ.get("LLAMA_API_KEY", "")
+if not API_KEY:
+    sys.exit("LLAMA_API_KEY is not set. Export your llama.cpp router key "
+             "(e.g. ~/.config/homelab/llama-api-key) before running.")
 
 def run_prompt(prompt: str, n_tokens: int = 256, temp: float = 0.6):
     """Run a single prompt and return metrics from server response."""

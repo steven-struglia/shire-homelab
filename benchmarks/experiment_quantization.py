@@ -14,9 +14,13 @@ import json
 import subprocess
 import os
 from datetime import datetime
+import sys
 
 API_BASE = "http://127.0.0.1:9931"
-API_KEY = "d6331108a842be706cba2d796e7c9ed2a005f54e7e63889a"
+API_KEY = os.environ.get("LLAMA_API_KEY", "")
+if not API_KEY:
+    sys.exit("LLAMA_API_KEY is not set. Export your llama.cpp router key "
+             "(e.g. ~/.config/homelab/llama-api-key) before running.")
 
 QUANTIZATIONS = [
     {"name": "Q4_K_M", "expected_size_gb": 6.17, "hf_repo": "bartowski/Qwen_Qwen3.5-9B-GGUF", "file": "Qwen_Qwen3.5-9B-Q4_K_M.gguf"},

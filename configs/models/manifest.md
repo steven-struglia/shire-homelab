@@ -34,7 +34,7 @@ Once LLMs move to the Mac Studio, the 4080 focuses on CUDA Tensor Core & OptiX R
 
 | Service | Engine / Tool | Purpose |
 |---|---|---|
-| **Image Generation** | ComfyUI (Flux / SDXL, `:8188`) | Native Open WebUI image gen (`COMFYUI_BASE_URL`) for Manny's marketing/thumbnails |
-| **3D Rendering** | Blender Cycles + **Flamenco** (OptiX) | Remote GPU render worker for Manny's Blender projects on his MacBook |
+| **Image Generation** | ComfyUI (Flux / SDXL, `:8188`) | Native Open WebUI image gen (`COMFYUI_BASE_URL`) for marketing/thumbnails |
+| **3D Rendering** | Blender Cycles + **Flamenco** (OptiX) | Remote GPU render worker for Blender projects on the owner's MacBook |
 | **Audio Transcription** | CUDA `faster-whisper` (OpenAI STT API) | Fast transcription of coaching voice notes & Reels videos |
 | **ML Research** | PyTorch / Triton / LoRA | CUDA kernel experiments & fine-tuning without disturbing chat |

@@ -17,6 +17,7 @@ from datetime import datetime
 from typing import Dict, List, Any, Tuple
 from dataclasses import dataclass, asdict
 from statistics import mean, stdev, median
+import sys
 
 # Constants - MEASURED VALUES
 GPU_MODEL = "RTX 4080"
@@ -35,7 +36,10 @@ CONTEXT_TYPICAL = 16384  # 16k typical use
 
 # API Configuration
 API_BASE = "http://127.0.0.1:9931"
-API_KEY = "d6331108a842be706cba2d796e7c9ed2a005f54e7e63889a"
+API_KEY = os.environ.get("LLAMA_API_KEY", "")
+if not API_KEY:
+    sys.exit("LLAMA_API_KEY is not set. Export your llama.cpp router key "
+             "(e.g. ~/.config/homelab/llama-api-key) before running.")
 
 @dataclass
 class RawTiming:

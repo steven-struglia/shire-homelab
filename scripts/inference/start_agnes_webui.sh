@@ -35,7 +35,7 @@ fi
 mem_gb=$(awk '/MemTotal/ {printf "%.0f", $2/1024/1024}' /proc/meminfo)
 if (( mem_gb < 22 )); then
   echo "WARNING: WSL2 only sees ${mem_gb} GiB RAM. Agnes IQ4_XS needs ~24 GB system RAM." >&2
-  echo "Run 'wsl --shutdown' in Windows PowerShell to apply C:\\Users\\Steven\\.wslconfig (memory=26GB)." >&2
+  echo "Run 'wsl --shutdown' in Windows PowerShell, then set memory=26GB in .wslconfig (C:\\Users\\<you>\\.wslconfig)." >&2
 fi
 
 echo "Starting Agnes-3.1-Flash (${QUANT}, ctx=${CTX_SIZE}, kv=${KV_TYPE}, n-cpu-moe=${N_CPU_MOE}, load-mode=${LOAD_MODE}) on http://127.0.0.1:${PORT}"

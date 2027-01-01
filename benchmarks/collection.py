@@ -6,7 +6,7 @@ This script performs the complete inference benchmark experiment
 without any estimation or manual modification of observations.
 
 Usage:
-    LLAMA_API_KEY=d6331108a842be706cba2d796e7c9ed2a005f54e7e63889a python collection.py --model qwen3.5-9b-q5 --repeats 5
+    LLAMA_API_KEY=<your-llama-api-key> python collection.py --model qwen3.5-9b-q5 --repeats 5
 """
 
 import argparse
@@ -20,7 +20,10 @@ from typing import List, Dict, Any
 
 # Configuration - all values must be set explicitly
 API_BASE = os.environ.get("LLAMA_BASE_URL", "http://127.0.0.1:9931")
-API_KEY = os.environ.get("LLAMA_API_KEY", "d6331108a842be706cba2d796e7c9ed2a005f54e7e63889a")
+API_KEY = os.environ.get("LLAMA_API_KEY", "")
+if not API_KEY:
+    sys.exit("LLAMA_API_KEY is not set. Export your llama.cpp router key "
+             "(e.g. ~/.config/homelab/llama-api-key) before running.")
 
 # Test prompts - define explicitly, no inference
 TEST_PROMPTS = [

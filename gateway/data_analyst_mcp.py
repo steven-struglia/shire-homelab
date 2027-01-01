@@ -2,7 +2,7 @@
 """Streamable HTTP MCP server for deterministic Python CSV/Excel analytics & charts.
 
 Runs analysis in an isolated subprocess with a strict timeout so local LLMs
-never do mental arithmetic on Manny's Instagram/client exports or quant CSVs.
+never do mental arithmetic on Instagram/client exports or quant CSVs.
 
 Tools exposed via MCP (POST /mcp):
   - inspect_dataset : exact schema, row count, missing values, summary stats, head
