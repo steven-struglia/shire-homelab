@@ -4,8 +4,6 @@
 
 Infrastructure-as-code for **Shire**, a self-hosted, multi-node AI homelab built around heterogeneous inference servers, role-based model routing, local Streamable HTTP MCP servers, frontier-to-local agent orchestration, declarative Open WebUI & Antigravity configuration, media/audio pipelines, and reproducible serving benchmarks.
 
-*(Quant finance and ML research workloads live separately in `../quant-moe`.)*
-
 ---
 
 ## Heterogeneous Cluster Architecture
