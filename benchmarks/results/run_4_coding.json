@@ -1,0 +1,25 @@
+{
+  "prompt_tokens": 31,
+  "completion_tokens": 256,
+  "total_tokens": 287,
+  "raw_timing": {
+    "cache_n": 0,
+    "prompt_n": 31,
+    "prompt_ms": 44.981,
+    "prompt_per_token_ms": 1.451,
+    "prompt_per_second": 689.1798759476222,
+    "predicted_n": 256,
+    "predicted_ms": 2987.638,
+    "predicted_per_token_ms": 11.716227450980393,
+    "predicted_per_second": 85.35170592956712
+  },
+  "prompt_throughput_tok_s": 689.1798759476223,
+  "gen_throughput_tok_s": 85.3517059295671,
+  "total_latency_s": 3.032619,
+  "prompt_latency_s": 0.044981,
+  "gen_latency_s": 2.987638,
+  "estimated_kv_cache_gb": 0.019677734375000002,
+  "estimated_vram_used_gb": 8.129677734375,
+  "coding_score": 0.0,
+  "tool_calling_score": 0.0
+}

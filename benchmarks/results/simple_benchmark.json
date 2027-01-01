@@ -1,0 +1,44 @@
+{
+  "timestamp": "2026-12-28T18:16:12.702476",
+  "model": "qwen3.5-9b-q5",
+  "quantization": "Q5_K_M",
+  "hardware": "RTX 4080",
+  "results": [
+    {
+      "prompt": "Write a Python function that computes an exponenti",
+      "prompt_tokens": 31,
+      "completion_tokens": 256,
+      "total_tokens": 287,
+      "prompt_ms": 54.632,
+      "prompt_per_token_ms": 1.7623225806451612,
+      "predicted_ms": 2896.96,
+      "predicted_per_token_ms": 11.360627450980392,
+      "cache_n": 0,
+      "finish_reason": "length"
+    },
+    {
+      "prompt": "Explain the difference between covariance shrinkag",
+      "prompt_tokens": 35,
+      "completion_tokens": 384,
+      "total_tokens": 419,
+      "prompt_ms": 50.957,
+      "prompt_per_token_ms": 1.4559142857142857,
+      "predicted_ms": 4326.37,
+      "predicted_per_token_ms": 11.296005221932115,
+      "cache_n": 0,
+      "finish_reason": "length"
+    },
+    {
+      "prompt": "I have stock prices: [100, 102, 98, 105, 103]. Wri",
+      "prompt_tokens": 54,
+      "completion_tokens": 320,
+      "total_tokens": 374,
+      "prompt_ms": 51.584,
+      "prompt_per_token_ms": 0.9552592592592594,
+      "predicted_ms": 3730.473,
+      "predicted_per_token_ms": 11.694272727272727,
+      "cache_n": 0,
+      "finish_reason": "length"
+    }
+  ]
+}

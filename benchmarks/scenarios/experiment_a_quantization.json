@@ -1,0 +1,40 @@
+{
+  "experiment_name": "Experiment A: Quantization Comparison",
+  "description": "Compare Q4_K_M, Q5_K_M, and Q6_K quantizations on the same model",
+  "model": "qwen3.5-9b-q5",
+  "base_model": "Qwen/Qwen3.5-9B",
+  "scenarios": [
+    {
+      "name": "Q4_K_M",
+      "quantization": "Q4_K_M",
+      "expected_size_gb": 6.17,
+      "scenarios": [
+        {"prompt": "Write a Python function that computes an exponentially weighted moving average and explain edge cases.", "n_predict": 256, "temperature": 0.6},
+        {"prompt": "Explain the difference between covariance shrinkage and PCA-based covariance denoising.", "n_predict": 384, "temperature": 0.5},
+        {"prompt": "Debug this Python code: def normalize(x): return x - x.mean()", "n_predict": 320, "temperature": 0.7}
+      ]
+    },
+    {
+      "name": "Q5_K_M",
+      "quantization": "Q5_K_M", 
+      "expected_size_gb": 7.11,
+      "scenarios": [
+        {"prompt": "Write a Python function that computes an exponentially weighted moving average and explain edge cases.", "n_predict": 256, "temperature": 0.6},
+        {"prompt": "Explain the difference between covariance shrinkage and PCA-based covariance denoising.", "n_predict": 384, "temperature": 0.5},
+        {"prompt": "Debug this Python code: def normalize(x): return x - x.mean()", "n_predict": 320, "temperature": 0.7}
+      ]
+    },
+    {
+      "name": "Q6_K",
+      "quantization": "Q6_K",
+      "expected_size_gb": 7.96,
+      "scenarios": [
+        {"prompt": "Write a Python function that computes an exponentially weighted moving average and explain edge cases.", "n_predict": 256, "temperature": 0.6},
+        {"prompt": "Explain the difference between covariance shrinkage and PCA-based covariance denoising.", "n_predict": 384, "temperature": 0.5},
+        {"prompt": "Debug this Python code: def normalize(x): return x - x.mean()", "n_predict": 320, "temperature": 0.7}
+      ]
+    }
+  ],
+  "metrics": ["time_to_first_token", "generation_throughput", "quality_score"],
+  "n_repeats": 3
+}

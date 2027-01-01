@@ -1,0 +1,38 @@
+{
+  "experiment": "quantization_comparison",
+  "timestamp": "2026-12-28T18:18:42.845097",
+  "quantization": "Q5_K_M",
+  "hardware": "RTX 4080",
+  "results": [
+    {
+      "prompt": "Write a Python function that computes an exponenti",
+      "prompt_tokens": 31,
+      "completion_tokens": 256,
+      "prompt_ms": 56.651,
+      "predicted_ms": 3120.275,
+      "predicted_per_token_ms": 12.236372549019608,
+      "quantization": "Q5_K_M",
+      "prompt_name": "coding"
+    },
+    {
+      "prompt": "Explain the difference between covariance shrinkag",
+      "prompt_tokens": 35,
+      "completion_tokens": 384,
+      "prompt_ms": 51.552,
+      "predicted_ms": 4684.782,
+      "predicted_per_token_ms": 12.231806788511749,
+      "quantization": "Q5_K_M",
+      "prompt_name": "finance_reasoning"
+    },
+    {
+      "prompt": "I have stock prices: [100, 102, 98, 105, 103]. Wri",
+      "prompt_tokens": 54,
+      "completion_tokens": 320,
+      "prompt_ms": 60.466,
+      "predicted_ms": 3931.735,
+      "predicted_per_token_ms": 12.325188087774295,
+      "quantization": "Q5_K_M",
+      "prompt_name": "tool_use"
+    }
+  ]
+}
